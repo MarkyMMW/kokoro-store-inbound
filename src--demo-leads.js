@@ -49,7 +49,7 @@ export function bindLead(id) {
     const record={id:crypto.randomUUID(),email:email.value.trim().toLowerCase(),landing:'/'+id,date:new Date().toISOString(),status:'pendiente'};
     try {saveLeads([...readLeads(),record]);}
     catch {error.textContent='No pudimos guardar el registro en este navegador.';return;}
-    flow.innerHTML=`<section class="flow-step"><h3 tabindex="-1">Confirma tu correo</h3><p>Registro guardado para <strong>${escape(record.email)}</strong>. Confirma que escribiste el correo correcto para continuar.</p><button class="button campaign-cta" type="button">Confirmar correo y continuar</button><p role="status"></p></section>`;
+    flow.innerHTML=`<section class="flow-step"><span class="flow-icon" aria-hidden="true">✉</span><p class="flow-kicker">Paso 2 de 3</p><h3 tabindex="-1">Confirma tu correo</h3><p>Registro guardado para <strong>${escape(record.email)}</strong>. Confirma que escribiste el correo correcto para continuar.</p><button class="button campaign-cta" type="button">Confirmar correo y continuar</button><p role="status"></p></section>`;
     flow.querySelector('h3').focus();
     flow.querySelector('button').addEventListener('click',()=>{
       try {
@@ -68,7 +68,7 @@ export function thanksPage() {
   const entry=readLeads().find(item=>item.id===current&&item.status==='verificado');
   const resource=resources[entry?.landing?.slice(1)];
   if(!resource) return '<section class="shell text-page"><h1>Verifica tu registro</h1><p>Completa primero el formulario de la landing.</p><a href="/">Volver a Kokoro</a></section>';
-  return `<section class="shell text-page flow-step"><p class="eyebrow">Verificación completada</p><h1>¡Gracias por registrarte!</h1><p>Tu ${resource[1]} está lista para descargar.</p><a class="button" href="/recursos/${resource[0]}" download>Descargar mi PDF</a><p><a href="${entry.landing}">Volver a la landing</a></p></section>`;
+  return `<section class="shell text-page flow-step success-page"><span class="flow-icon" aria-hidden="true">✓</span><p class="eyebrow">Registro completado</p><h1>¡Tu recurso está listo!</h1><ol class="flow-progress"><li>Registro guardado</li><li>Correo confirmado</li><li>PDF disponible</li></ol><div class="success-resource"><span aria-hidden="true">PDF</span><div><h2>Tu ${resource[1]}</h2><p>Guárdala para tu próxima visita a Kokoro.</p><a class="button" href="/recursos/${resource[0]}" download>Descargar mi PDF ↓</a></div></div><p><a href="${entry.landing}">Volver a la landing</a></p></section>`;
 }
 export function leadsPage() {
   const rows=readLeads();
