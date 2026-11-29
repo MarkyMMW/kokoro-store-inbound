@@ -1,6 +1,7 @@
 import { animate } from 'motion';
 import { routes, getResult } from './routes.js';
 import { posts, highlights, profile, whatsapp } from './instagram.js';
+import { campaign, campaignIds, bindCampaign } from './campaign.js';
 import './style.css';
 
 const root = document.querySelector('#app');
@@ -11,7 +12,8 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;',
 const instagram = profile;
 const header = `<header class="shell top"><a class="logo" href="/" ><img src="/kokoro/0.jpg" width="52" height="52" alt=""><span class="wordmark">KOKORO<small>STORE PERÚ</small></span></a><nav aria-label="Navegación principal"><a href="/#experiencias">Experiencias</a><a href="/#instagram">Instagram de la tienda</a><a href="/blog">Blog</a><a href="${whatsapp}">WhatsApp ↗</a></nav></header>`;
 const footer = `<footer class="shell foot"><div><strong>KOKORO STORE</strong><p>Figuras de acción y mangas.<br>Av. Arenales 1737, Lince · tiendas 217, 218, 219 y 508.</p></div><div><a href="${whatsapp}">WhatsApp 967 436 478 ↗</a> <a href="/privacidad">Privacidad</a> <a href="${instagram}">@kokorostore.peru ↗</a></div></footer>`;
-const cards = routes.map((item,index)=>`<a class="card ${item.id}" href="/${item.id}"><span class="card-top"><span>0${index+1}</span><span aria-hidden="true">↗</span></span><span class="card-icon" aria-hidden="true">${item.icon}</span><h3>${item.title}</h3><p>${item.summary}</p></a>`).join('');
+const campaignCards = {anime:['Tier list de anime','Ordena a tus protagonistas favoritos y comparte tu ranking.'],regalos:['Guía de regalos de manga','Elige un manga para regalar esta Navidad.'],setup:['Figuras originales','Aprende a revisar una figura antes de comprar.']};
+const cards = routes.map((item,index)=>`<a class="card ${item.id}" href="/${item.id}"><span class="card-top"><span>0${index+1}</span><span aria-hidden="true">↗</span></span><span class="card-icon" aria-hidden="true">${item.icon}</span><h3>${campaignCards[item.id]?.[0] ?? item.title}</h3><p>${campaignCards[item.id]?.[1] ?? item.summary}</p></a>`).join('');
 
 function field([key,label,type]) {
   const control = Array.isArray(type)
@@ -36,7 +38,7 @@ const requestedArticle = routes.find(item=>item.id===path[1]);
 const staticPage = (title, description, extra='') => `<section class="shell text-page"><h1>${title}</h1><p>${description}</p>${extra}<a class="back" href="/">← Volver a Kokoro</a></section>`;
 let content = staticPage('Página no encontrada','Encuentra las experiencias disponibles en la portada.');
 if (!path.length) content = home();
-if (path.length===1 && route) content = landing(route);
+if (path.length===1 && route) content = campaignIds.includes(route.id) ? campaign(route.id) : landing(route);
 if (path[0]==='blog' && path.length===1) content = blog();
 if (path[0]==='blog' && requestedArticle) content = article(requestedArticle);
 if (path[0]==='privacidad') content = staticPage('Privacidad','El formulario usa el correo para verificar la solicitud y entregar el recurso. El registro incluye la herramienta, el origen de la visita y las respuestas necesarias para preparar el recurso. Para consultas sobre tus datos, contacta a Kokoro Store por Instagram.');
@@ -44,11 +46,13 @@ if (path[0]==='gracias') {
   const preview = sessionStorage.getItem('kokoro-demo-mail');
   content = staticPage('Revisa tu correo.','Guardamos tu solicitud. Abre el enlace de verificación para recibir tu recurso.',preview && /^\/api\/verify\?token=[a-f0-9]{64}$/.test(preview)?`<p class="demo">Modo local · correo guardado en la bandeja de pruebas.</p><p><a class="button" href="${preview}">Abrir correo de prueba →</a></p>`:'');
 }
-if (route) document.title = route.title+' | '+baseTitle;
+if (route) document.title = (campaignCards[route.id]?.[0] ?? route.title)+' | '+baseTitle;
 root.innerHTML = header+`<main id="main" tabindex="-1">${content}</main>`+footer;
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!reduced) animate(document.querySelector('main'),{opacity:[.65,1],y:[6,0]},{duration:.32});
+
+if (path.length===1 && campaignIds.includes(path[0])) bindCampaign(path[0]);
 
 const tool = document.querySelector('#tool');
 if (tool) {
