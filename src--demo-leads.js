@@ -24,7 +24,7 @@ function saveCsv(filename,text) {
   link.remove();
 }
 export function leadForm(label,resource) {
-  return `<div id="demo-flow"><form class="resource-form" novalidate><label for="demo-email">Correo electrónico</label><input id="demo-email" name="email" type="email" maxlength="254" autocomplete="email" required aria-describedby="demo-help demo-error"><p id="demo-help">Tu correo solo se usaría para enviarte la ${resource}. <a href="/privacidad">Privacidad</a></p><p id="demo-error" class="campaign-status" role="status"></p><button class="button campaign-cta" type="submit">${label}</button><p class="academic-note">Demo académica: no se envían correos ni se guardan datos fuera de tu navegador.</p></form></div>`;
+  return `<div id="demo-flow"><form class="resource-form" novalidate><label for="demo-email">Correo electrónico</label><input id="demo-email" name="email" type="email" maxlength="254" autocomplete="email" required aria-describedby="demo-help demo-error"><p id="demo-help">Ingresa tu correo para acceder a la ${resource}. <a href="/privacidad">Privacidad</a></p><p id="demo-error" class="campaign-status" role="status"></p><button class="button campaign-cta" type="submit">${label}</button><p class="academic-note">Tu registro se guarda solo en este navegador.</p></form></div>`;
 }
 
 export function bindLead(id) {
@@ -49,7 +49,7 @@ export function bindLead(id) {
     const record={id:crypto.randomUUID(),email:email.value.trim().toLowerCase(),landing:'/'+id,date:new Date().toISOString(),status:'pendiente'};
     try {saveLeads([...readLeads(),record]);}
     catch {error.textContent='No pudimos guardar el registro en este navegador.';return;}
-    flow.innerHTML=`<section class="flow-step"><h3 tabindex="-1">Revisa tu correo</h3><p>Registro de prueba guardado para <strong>${escape(record.email)}</strong>. Simula el clic en el enlace de verificación para continuar.</p><button class="button campaign-cta" type="button">Simular clic en el correo de verificación</button><p class="academic-note">Demostración local. No se ha enviado un correo.</p><p role="status"></p></section>`;
+    flow.innerHTML=`<section class="flow-step"><h3 tabindex="-1">Confirma tu correo</h3><p>Registro guardado para <strong>${escape(record.email)}</strong>. Confirma que escribiste el correo correcto para continuar.</p><button class="button campaign-cta" type="button">Confirmar correo y continuar</button><p role="status"></p></section>`;
     flow.querySelector('h3').focus();
     flow.querySelector('button').addEventListener('click',()=>{
       try {

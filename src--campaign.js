@@ -26,16 +26,21 @@ function inquiry(text) {
 }
 
 
-const examples = {
-  anime: [132,'12 cupos de ejemplo para el reto','Me tomó dos minutos armar mi top y pasárselo a mis amigos.','Reto semanal','TikTok','Armar el ranking ahora te deja listo para debatir con tus amigos.'],
-  regalos: [84,'5 tomos de ejemplo en la preventa','La guía me ayudó a elegir por dónde empezar.','Preventa navideña','Facebook','Si se agota una edición, la guía te ayuda a encontrar otra opción.'],
-  setup: [96,'8 plazas de ejemplo para el taller','Ahora sé qué fotos pedir antes de decidir.','Taller de coleccionismo','Video educativo','Antes de que se cierre una preventa, revisa la caja y las piezas con tu checklist.'],
-};
-function proof(id) {
-  const [count,stock,quote,event,channel,fomo]=examples[id];
-  return `<section class="campaign-body shell campaign-evidence" aria-labelledby="demo-evidence"><p class="campaign-label">Demostración académica · cifras y comentario ficticios</p><h2 id="demo-evidence">Así se vería una actividad de Kokoro</h2><div class="evidence-grid"><article><strong>Urgencia</strong><p>Cuenta regresiva ilustrativa para la actividad «${event}».</p><button class="demo-timer" type="button">Iniciar reloj de ejemplo</button><output data-countdown>05:00</output></article><article><strong>Escasez</strong><p>${stock}. Disponibilidad real pendiente de confirmar.</p></article><article><strong>Prueba social</strong><p>${count} participantes en el escenario ficticio.</p><blockquote>“${quote}”</blockquote><a href="https://www.instagram.com/stories/highlights/17958820901509317/">Ver experiencias reales de clientes ↗</a></article><article><strong>FOMO y gratificación inmediata</strong><p>${fomo}</p><p>${id==='anime'?'Obtén tu ranking al completar el formulario.':'Obtén el PDF gratis al verificar tu registro de prueba.'}</p></article></div><aside class="media-slot"><div><h3>${channel} del equipo</h3><p>Publicaremos el video aquí cuando esté disponible.</p></div></aside></section>`;
-}
 
+const featured = {
+  anime: ['¿Ya elegiste a tu favorito?', 'Comparte tu top y pregunta a tus amigos a quién subirían al rango S.', 'TikTok'],
+  regalos: ['Haz tu lista antes de Navidad', 'Si buscas una edición concreta, consulta la disponibilidad y el plazo de entrega antes de elegir.', 'Facebook'],
+  setup: ['Revisa tu figura antes de reservar', 'Pide fotos de la caja, la base y los accesorios de la unidad que te ofrecen.', 'Video educativo'],
+};
+const giftPrices = [
+  ['55.30','SBS','https://www.sbs.com.pe/comics-manga-y-novelas-graficas/manga.html'],
+  ['30.90','Adicmanga','https://www.adicmanga.com/product/somos-quintillizas-vol-1'],
+  ['72.00','Mangabo','https://www.mangaboperu.com/producto/el-chico-que-me-gusta-no-es-un-chico-01/'],
+];
+function proof(id) {
+  const [title,tip,channel]=featured[id];
+  return `<section class="campaign-body shell campaign-evidence"><div class="evidence-grid"><article><h2>${title}</h2><p>${tip}</p>${id==='regalos'?'<p>Tiempo para Navidad</p><output data-countdown aria-label="Tiempo para Navidad"></output>':''}</article><article><h2>Experiencias de nuestros clientes</h2><p>Conoce las compras y publicaciones que la comunidad comparte con Kokoro Store.</p><a href="https://www.instagram.com/stories/highlights/17958820901509317/">Ver el destacado de clientes ↗</a></article></div><aside class="media-slot"><div><h3>${channel} de Kokoro</h3><a href="${profile}">Ver contenido en Instagram ↗</a></div></aside></section>`;
+}
 export function campaign(id) {
   const [label,headline,summary,cta,anchor] = details[id];
   const content = id==='anime' ? ranking() : id==='regalos' ? giftGuide() : checklist();
@@ -48,15 +53,15 @@ export function campaign(id) {
 }
 
 function ranking() {
-  return `<section id="ranking" class="campaign-body shell"><h2>Arma tu ranking</h2><p>Asigna un rango de S a C a cada protagonista. Puedes repetir rangos.</p><form class="rank-form"><div class="rank-grid">${heroes.map((hero,i)=>`<label class="rank-card"><img src="${portraits[i]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${hero}</span><select name="hero-${i}" required><option value="">Elige rango</option>${['S','A','B','C'].map(rank=>`<option>${rank}</option>`).join('')}</select></label>`).join('')}</div><label>Alias para tu ranking <input name="alias" maxlength="24" required placeholder="Usa un apodo, no tu nombre"></label><p class="academic-note">Demo académica: el alias y el ranking se guardan en tu navegador. Elige un alias sin datos personales.</p><button class="button campaign-cta" type="submit">Guardar y compartir mi ranking</button><p class="campaign-status" role="status"></p></form></section>`;
+  return `<section id="ranking" class="campaign-body shell"><h2>Arma tu ranking</h2><p>Asigna un rango de S a C a cada protagonista. Puedes repetir rangos.</p><form class="rank-form"><div class="rank-grid">${heroes.map((hero,i)=>`<label class="rank-card"><img src="${portraits[i]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${hero}</span><select name="hero-${i}" required><option value="">Elige rango</option>${['S','A','B','C'].map(rank=>`<option>${rank}</option>`).join('')}</select></label>`).join('')}</div><label>Alias para tu ranking <input name="alias" maxlength="24" required placeholder="Usa un apodo, no tu nombre"></label><p class="academic-note">Tu alias y ranking se guardan en este navegador. Elige un apodo sin datos personales.</p><button class="button campaign-cta" type="submit">Guardar y compartir mi ranking</button><p class="campaign-status" role="status"></p></form></section>`;
 }
 
 function giftGuide() {
-  return `<section id="guia-regalos" class="campaign-body shell"><h2>Elige por lo que le gusta leer</h2><p>Para regalar en Navidad, confirma primero la serie, el tomo que le falta y el presupuesto.</p><label class="gift-filter">¿Qué género le gusta?<select id="gift-genre"><option value="">Ver todas las opciones</option>${manga.map(([, ,genre])=>`<option>${genre}</option>`).join('')}</select></label><div class="gift-grid">${manga.map(([img,title,genre,tip])=>`<article data-genre="${genre}"><img src="/kokoro/${img}.jpg" alt="" loading="lazy"><div><p class="campaign-label">${genre}</p><h3>${title}</h3><p>${tip}</p><a class="button campaign-cta" href="${inquiry('Hola, Kokoro. ¿Cuál es el precio y la disponibilidad de '+title+'? Quisiera reservar si tienen stock.')}">Consultar para reservar ↗</a></div></article>`).join('')}</div><aside class="campaign-box" id="captacion"><h3>Llévate la guía de regalos</h3><p>Incluye recomendaciones, una lista para revisar antes de pagar y espacio para anotar tu presupuesto.</p>${leadForm('Recibir mi guía gratis','guía')}</aside></section>`;
+  return `<section id="guia-regalos" class="campaign-body shell"><h2>Elige por lo que le gusta leer</h2><p>Para regalar en Navidad, confirma primero la serie, el tomo que le falta y el presupuesto.</p><label class="gift-filter">¿Qué género le gusta?<select id="gift-genre"><option value="">Ver todas las opciones</option>${manga.map(([, ,genre])=>`<option>${genre}</option>`).join('')}</select></label><div class="gift-grid">${manga.map(([img,title,genre,tip],i)=>`<article data-genre="${genre}"><img src="/kokoro/${img}.jpg" alt="" loading="lazy"><div><p class="campaign-label">${genre}</p><h3>${title}</h3><p>${tip}</p><p><strong>S/ ${giftPrices[i][0]}</strong> · Precio referencial <a href="${giftPrices[i][2]}">${giftPrices[i][1]} ↗</a></p><a class="button campaign-cta" href="${inquiry('Hola, Kokoro. ¿Cuál es el precio y la disponibilidad de '+title+'? Quisiera reservar si tienen stock.')}">Consultar para reservar ↗</a></div></article>`).join('')}</div><aside class="campaign-box" id="captacion"><h3>Llévate la guía de regalos</h3><p>Incluye recomendaciones, una lista para revisar antes de pagar y espacio para anotar tu presupuesto.</p>${leadForm('Recibir mi guía gratis','guía')}</aside></section>`;
 }
 
 function checklist() {
-  return `<section id="checklist" class="campaign-body shell"><h2>Cuatro comprobaciones antes de comprar</h2><p>Usa la referencia del fabricante para la edición exacta de tu figura.</p><div class="inspection-grid">${inspection.map(([title,tip])=>`<article><h3>${title}</h3><p>${tip}</p></article>`).join('')}</div><label class="compare-control">Desliza para dar más espacio a una referencia<input id="compare-range" type="range" min="35" max="65" value="50"></label><div class="compare-grid"><article><img class="comparison-image" src="https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product/image/product/20160913/5948/41309/large/0bf6e1356a190c181ca43ed6c2ce3ddd.jpg" alt="Foto oficial de la figura Nendoroid Chuya Nakahara número 676" loading="lazy"><h3>Chuya Nakahara 676 · Referencia oficial</h3><p>El número, los accesorios y los rasgos coinciden con la ficha oficial de la misma edición.</p><a href="https://www.goodsmile.com/en/product/3691/Nendoroid%2BChuya%2BNakahara">Ver ficha oficial de Good Smile ↗</a></article><article><img class="comparison-image" src="https://support.goodsmile.com/hc/article_attachments/44334648842905" alt="Caja falsificada de Chuya Nakahara documentada por Good Smile Company" loading="lazy"><h3>Chuya Nakahara 676 · Caja falsificada</h3><p>En este caso documentado faltan los logotipos y la declaración de derechos. Pide fotos de la caja, de la base y de las piezas antes de reservar.</p><a href="https://support.goodsmile.com/hc/en-us/articles/39729124039449-Bootleg-Information-Nendoroid-series">Consultar avisos del fabricante ↗</a></article></div><aside class="campaign-box"><h3>Guarda tu checklist</h3><p>Incluye puntos para revisar cualquier figura y un bloque específico para Nendoroid.</p>${leadForm('Recibir mi checklist gratis','checklist')}</aside><p class="campaign-contact"><a class="button campaign-cta" href="${inquiry('Hola, Kokoro. ¿Me pueden enviar fotos, precio y disponibilidad de sus figuras originales? Quisiera reservar si hay stock.')}">Consultar para reservar una figura ↗</a></p></section>`;
+  return `<section id="checklist" class="campaign-body shell"><h2>Cuatro comprobaciones antes de comprar</h2><p>Usa la referencia del fabricante para la edición exacta de tu figura.</p><div class="inspection-grid">${inspection.map(([title,tip])=>`<article><h3>${title}</h3><p>${tip}</p></article>`).join('')}</div><label class="compare-control">Desliza para dar más espacio a una referencia<input id="compare-range" type="range" min="35" max="65" value="50"></label><div class="compare-grid"><article><img class="comparison-image" src="https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product/image/product/20160913/5948/41309/large/0bf6e1356a190c181ca43ed6c2ce3ddd.jpg" alt="Foto oficial de la figura Nendoroid Chuya Nakahara número 676" loading="lazy"><h3>Chuya Nakahara 676 · Referencia oficial</h3><p>El número, los accesorios y los rasgos coinciden con la ficha oficial de la misma edición.</p><a href="https://www.goodsmile.com/en/product/3691/Nendoroid%2BChuya%2BNakahara">Ver ficha oficial de Good Smile ↗</a></article><article><img class="comparison-image" src="https://support.goodsmile.com/hc/article_attachments/44334648842905" alt="Caja falsificada de Chuya Nakahara documentada por Good Smile Company" loading="lazy"><h3>Chuya Nakahara 676 · Caja falsificada</h3><p>En este caso documentado faltan los logotipos y la declaración de derechos. Pide fotos de la caja, de la base y de las piezas antes de reservar.</p><a href="https://support.goodsmile.com/hc/en-us/articles/39729124039449-Bootleg-Information-Nendoroid-series">Consultar avisos del fabricante ↗</a></article></div><aside class="campaign-box"><h3>Guarda tu checklist</h3><p>Incluye puntos para revisar cualquier figura y un bloque específico para Nendoroid.</p>${leadForm('Recibir mi checklist gratis','checklist')}</aside><aside class="campaign-box"><h3>Nendoroid Chuya Nakahara 676</h3><p>Figura coleccionable de Good Smile Company. Consulta el precio y la disponibilidad de este modelo con Kokoro. Como referencia de mercado, hay Nendoroid de la marca desde S/ 249 en <a href="https://www.toysmaster.pe/collections/all/nendoroid">Toys Master ↗</a>.</p></aside><p class="campaign-contact"><a class="button campaign-cta" href="${inquiry('Hola, Kokoro. ¿Me pueden enviar fotos, precio y disponibilidad de sus figuras originales? Quisiera reservar si hay stock.')}">Consultar para reservar una figura ↗</a></p></section>`;
 }
 
 function download(filename, content) {
@@ -72,18 +77,20 @@ function download(filename, content) {
 
 export function bindCampaign(id) {
   const campaignRoot=document.querySelector('.campaign');
-  const timer=campaignRoot.querySelector('.demo-timer');
-  timer.addEventListener('click',()=>{
-    timer.disabled=true;
-    const end=Date.now()+5*60*1000;
-    const out=campaignRoot.querySelector('[data-countdown]');
+  const countdown=campaignRoot.querySelector('[data-countdown]');
+  if(countdown){
+    const now=new Date();
+    const thisChristmas=new Date(now.getFullYear()+'-12-25T00:00:00-05:00');
+    const end=now<thisChristmas?thisChristmas:new Date((now.getFullYear()+1)+'-12-25T00:00:00-05:00');
     const tick=()=>{
       const seconds=Math.max(0,Math.ceil((end-Date.now())/1000));
-      out.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-      if(!seconds){clearInterval(interval);out.textContent='Ejemplo finalizado';}
+      const h=String(Math.floor(seconds%86400/3600)).padStart(2,'0');
+      const m=String(Math.floor(seconds%3600/60)).padStart(2,'0');
+      const sec=String(seconds%60).padStart(2,'0');
+      countdown.textContent=Math.floor(seconds/86400)+' d · '+h+':'+m+':'+sec;
     };
-    const interval=setInterval(tick,1000);tick();
-  });
+    tick();setInterval(tick,1000);
+  }
   const genre=campaignRoot.querySelector('#gift-genre');
   genre?.addEventListener('change',()=>campaignRoot.querySelectorAll('[data-genre]').forEach(card=>{card.hidden=Boolean(genre.value&&card.dataset.genre!==genre.value);}));
   const slider=campaignRoot.querySelector('#compare-range');
