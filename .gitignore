@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.kokoro-data/
+.env
+.env.local
+.env.*.local
+test-results/
+playwright-report/
+.course-review/
+debug.log
