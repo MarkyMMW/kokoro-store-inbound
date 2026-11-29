@@ -2,6 +2,7 @@ import { leadForm, bindLead } from './demo-leads.js';
 import { profile, whatsapp } from './instagram.js';
 
 const heroes = ['Luffy','Naruto','Goku','Tanjiro','Deku','Sailor Moon'];
+const portraits = ["https://cdn.mos.cms.futurecdn.net/ACkM79buBLki9KGze8YMUG.jpg","https://www.thedigitalfix.com/wp-content/sites/thedigitalfix/2023/03/naruto-uzumaki.jpg","https://media.primicias.ec/2024/03/17133924/shonenjapon.jpg","https://www.thedigitalfix.com/wp-content/sites/thedigitalfix/2023/06/will-tanjiro-become-a-hashira-demon-slayer.jpg","https://a.storyblok.com/f/178900/960x540/a9f498b672/ani-may-my-hero-academia.jpg/m/filters:quality(95)format(webp)","https://m.media-amazon.com/images/S/pv-target-images/3bf10275e3b98e5e0962fad9d5829ca42ed6a71e0ac3f95d730d93dc662ff504.jpg"];
 const manga = [
   ['4','La nobleza de las flores','Romance escolar','Empieza por el tomo 1. Kokoro mostró la edición 2 en 1.'],
   ['6','Somos quintillizas','Comedia romántica','Elige el primer volumen si todavía no conoce la serie.'],
@@ -47,7 +48,7 @@ export function campaign(id) {
 }
 
 function ranking() {
-  return `<section id="ranking" class="campaign-body shell"><h2>Arma tu ranking</h2><p>Asigna un rango de S a C a cada protagonista. Puedes repetir rangos.</p><form class="rank-form"><div class="rank-grid">${heroes.map((hero,i)=>`<label class="rank-card"><span>${hero}</span><select name="hero-${i}" required><option value="">Elige rango</option>${['S','A','B','C'].map(rank=>`<option>${rank}</option>`).join('')}</select></label>`).join('')}</div><label>Alias para tu ranking <input name="alias" maxlength="24" required placeholder="Usa un apodo, no tu nombre"></label><p class="academic-note">Demo académica: el alias y el ranking se guardan en tu navegador. Elige un alias sin datos personales.</p><button class="button campaign-cta" type="submit">Guardar y compartir mi ranking</button><p class="campaign-status" role="status"></p></form></section>`;
+  return `<section id="ranking" class="campaign-body shell"><h2>Arma tu ranking</h2><p>Asigna un rango de S a C a cada protagonista. Puedes repetir rangos.</p><form class="rank-form"><div class="rank-grid">${heroes.map((hero,i)=>`<label class="rank-card"><img src="${portraits[i]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${hero}</span><select name="hero-${i}" required><option value="">Elige rango</option>${['S','A','B','C'].map(rank=>`<option>${rank}</option>`).join('')}</select></label>`).join('')}</div><label>Alias para tu ranking <input name="alias" maxlength="24" required placeholder="Usa un apodo, no tu nombre"></label><p class="academic-note">Demo académica: el alias y el ranking se guardan en tu navegador. Elige un alias sin datos personales.</p><button class="button campaign-cta" type="submit">Guardar y compartir mi ranking</button><p class="campaign-status" role="status"></p></form></section>`;
 }
 
 function giftGuide() {
@@ -63,7 +64,9 @@ function download(filename, content) {
   const link = document.createElement('a');
   link.href=url;
   link.download=filename;
+  document.body.append(link);
   link.click();
+  link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 

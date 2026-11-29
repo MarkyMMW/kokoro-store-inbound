@@ -15,11 +15,13 @@ function readLeads() {
 function saveLeads(leads) {
   localStorage.setItem(leadKey,JSON.stringify(leads));
 }
-function saveFile(filename,blob) {
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download=filename;a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+function saveCsv(filename,text) {
+  const link=document.createElement('a');
+  link.href='data:text/csv;charset=utf-8,'+encodeURIComponent(text);
+  link.download=filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
 }
 export function leadForm(label,resource) {
   return `<div id="demo-flow"><form class="resource-form" novalidate><label for="demo-email">Correo electrónico</label><input id="demo-email" name="email" type="email" maxlength="254" autocomplete="email" required aria-describedby="demo-help demo-error"><p id="demo-help">Tu correo solo se usaría para enviarte la ${resource}. <a href="/privacidad">Privacidad</a></p><p id="demo-error" class="campaign-status" role="status"></p><button class="button campaign-cta" type="submit">${label}</button><p class="academic-note">Demo académica: no se envían correos ni se guardan datos fuera de tu navegador.</p></form></div>`;
@@ -79,6 +81,6 @@ export function bindExport() {
       return '"'+(/^[\s=+@-]/.test(text)?"'":"")+text.replaceAll('"','""')+'"';
     };
     const lines=[['correo','landing','fecha','estado','verificado_en'],...readLeads().map(row=>[row.email,row.landing,row.date,row.status,row.verifiedAt])];
-    saveFile('leads-kokoro-demo.csv',new Blob(['\ufeff'+lines.map(line=>line.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+    saveCsv('leads-kokoro-demo.csv','\ufeff'+lines.map(line=>line.map(cell).join(',')).join('\r\n'));
   });
 }
