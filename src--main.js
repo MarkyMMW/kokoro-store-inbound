@@ -1,3 +1,4 @@
+import { thanksPage, leadsPage, bindExport } from './demo-leads.js';
 import { animate } from 'motion';
 import { routes, getResult } from './routes.js';
 import { posts, highlights, profile, whatsapp } from './instagram.js';
@@ -42,6 +43,8 @@ if (path.length===1 && route) content = campaignIds.includes(route.id) ? campaig
 if (path[0]==='blog' && path.length===1) content = blog();
 if (path[0]==='blog' && requestedArticle) content = article(requestedArticle);
 if (path[0]==='privacidad') content = staticPage('Privacidad','El formulario usa el correo para verificar la solicitud y entregar el recurso. El registro incluye la herramienta, el origen de la visita y las respuestas necesarias para preparar el recurso. Para consultas sobre tus datos, contacta a Kokoro Store por Instagram.');
+if(path[0]==='gracias-demo') content=thanksPage();
+if(path[0]==='leads') content=leadsPage();
 if (path[0]==='gracias') {
   const preview = sessionStorage.getItem('kokoro-demo-mail');
   content = staticPage('Revisa tu correo.','Guardamos tu solicitud. Abre el enlace de verificación para recibir tu recurso.',preview && /^\/api\/verify\?token=[a-f0-9]{64}$/.test(preview)?`<p class="demo">Modo local · correo guardado en la bandeja de pruebas.</p><p><a class="button" href="${preview}">Abrir correo de prueba →</a></p>`:'');
@@ -49,6 +52,7 @@ if (path[0]==='gracias') {
 if (route) document.title = (campaignCards[route.id]?.[0] ?? route.title)+' | '+baseTitle;
 root.innerHTML = header+`<main id="main" tabindex="-1">${content}</main>`+footer;
 
+if(path[0]==='leads') bindExport();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!reduced) animate(document.querySelector('main'),{opacity:[.65,1],y:[6,0]},{duration:.32});
 
