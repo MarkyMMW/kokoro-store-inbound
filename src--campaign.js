@@ -1,3 +1,4 @@
+import { mangaOffer, offerBanner } from './conversion.js';
 import { leadForm, bindLead } from './demo-leads.js';
 import { profile, whatsapp } from './instagram.js';
 
@@ -50,7 +51,7 @@ export function campaign(id) {
     : id==='regalos'
       ? '<div class="gift-art"><img src="/kokoro/4.jpg" alt="La nobleza de las flores"><img src="/kokoro/6.jpg" alt="Somos quintillizas"></div>'
       : '<div class="scan-art" aria-hidden="true"><img src="https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product/image/product/20160913/5948/41309/large/0bf6e1356a190c181ca43ed6c2ce3ddd.jpg" alt=""><i></i><b>CAJA · PINTURA · BASE</b></div>';
-  return `<div class="campaign campaign-${id}"><section class="campaign-hero shell"><div><a class="back" href="/#experiencias">← Experiencias</a><p class="campaign-label">${label}</p><h1>${headline}</h1><p class="campaign-summary">${summary}</p><p class="hero-benefit"><span aria-hidden="true">✦</span> ${benefit}</p><a class="button campaign-cta" href="#${anchor}">${cta} <span aria-hidden="true">↓</span></a><p class="campaign-proof"><a href="${profile}">Mira nuestras publicaciones y experiencias de clientes en Instagram ↗</a></p></div>${art}</section><section class="offer-strip"><div class="shell"><div><strong>${benefit}</strong><p>${description}</p></div><a class="button campaign-cta" href="${target}">${action} →</a></div></section>${content}${proof(id)}</div>`;
+  return `<div class="campaign campaign-${id}">${id === 'regalos' ? offerBanner('#guia-regalos') : ''}<section class="campaign-hero shell"><div><a class="back" href="/#experiencias">← Experiencias</a><p class="campaign-label">${label}</p><h1>${headline}</h1><p class="campaign-summary">${summary}</p><p class="hero-benefit"><span aria-hidden="true">✦</span> ${benefit}</p><a class="button campaign-cta" href="#${anchor}">${cta} <span aria-hidden="true">↓</span></a><p class="campaign-proof"><a href="${profile}">Mira nuestras publicaciones y experiencias de clientes en Instagram ↗</a></p></div>${art}</section><section class="offer-strip"><div class="shell"><div><strong>${benefit}</strong><p>${description}</p></div><a class="button campaign-cta" href="${target}">${action} →</a></div></section>${content}${proof(id)}</div>`;
 }
 
 function ranking() {
@@ -58,7 +59,7 @@ function ranking() {
 }
 
 function giftGuide() {
-  return `<section id="guia-regalos" class="campaign-body shell"><h2>Elige por lo que le gusta leer</h2><p>Para regalar en Navidad, confirma primero la serie, el tomo que le falta y el presupuesto.</p><label class="gift-filter">¿Qué género le gusta?<select id="gift-genre"><option value="">Ver todas las opciones</option>${manga.map(([, ,genre])=>`<option>${genre}</option>`).join('')}</select></label><div class="gift-grid">${manga.map(([img,title,genre,tip])=>`<article data-genre="${genre}"><img src="/kokoro/${img}.jpg" alt="" loading="lazy"><div><p class="campaign-label">${genre}</p><h3>${title}</h3><p>${tip}</p><a class="button campaign-cta" href="${inquiry('Hola, Kokoro. ¿Cuál es el precio y la disponibilidad de '+title+'? Quisiera reservar si tienen stock.')}">Consultar para reservar ↗</a></div></article>`).join('')}</div><aside class="campaign-box" id="captacion"><h3>Llévate la guía de regalos</h3><p>Incluye recomendaciones, una lista para revisar antes de pagar y espacio para anotar tu presupuesto.</p>${leadForm('Recibir mi guía gratis','guía')}</aside></section>`;
+  return `<section id="guia-regalos" class="campaign-body shell"><h2>Elige por lo que le gusta leer</h2><p>Para regalar en Navidad, confirma primero la serie, el tomo que le falta y el presupuesto.</p><label class="gift-filter">¿Qué género le gusta?<select id="gift-genre"><option value="">Ver todas las opciones</option>${manga.map(([, ,genre])=>`<option>${genre}</option>`).join('')}</select></label><div class="gift-grid">${manga.map(([img,title,genre,tip])=>`<article data-genre="${genre}"><img src="/kokoro/${img}.jpg" alt="" loading="lazy"><div><p class="campaign-label">${genre}</p><h3>${title}</h3><p>${tip}</p>${mangaOffer(img)}<a class="button campaign-cta" href="${inquiry('Hola, Kokoro. ¿Cuál es el precio y la disponibilidad de '+title+'? Quisiera reservar si tienen stock.')}">Consultar oferta por WhatsApp ↗</a></div></article>`).join('')}</div><aside class="campaign-box" id="captacion"><h3>Llévate la guía de regalos</h3><p>Incluye recomendaciones, una lista para revisar antes de pagar y espacio para anotar tu presupuesto.</p>${leadForm('Recibir mi guía gratis','guía')}</aside></section>`;
 }
 
 function checklist() {

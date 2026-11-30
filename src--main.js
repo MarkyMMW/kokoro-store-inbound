@@ -1,3 +1,4 @@
+import { bindFeedback, bindOffer, offerBanner } from './conversion.js';
 import { thanksPage, leadsPage, bindExport } from './demo-leads.js';
 import { animate } from 'motion';
 import { routes, getResult } from './routes.js';
@@ -26,7 +27,7 @@ function field([key,label,type]) {
 const feed = () => `<section class="shell instagram" id="instagram" aria-labelledby="feed-title"><div class="feed-header"><div><p class="eyebrow">@kokorostore.peru</p><h2 id="feed-title">Desde nuestro Instagram</h2></div><a class="back" href="${profile}">Ver perfil ↗</a></div><div class="feed-grid">${posts.map(([path,title,description,photos])=>`<article class="post"><a href="${profile}${path}/"><img src="/kokoro/${photos[0]}.jpg" loading="lazy" alt=""><h3>${title}</h3><span>${path.startsWith("reel")?"Ver reel":"Ver publicación"} ↗</span></a><p>${description}</p>${photos.length>1?`<div class="slides">${photos.slice(1).map((photo,i)=>`<a href="/kokoro/${photo}.jpg"><img src="/kokoro/${photo}.jpg" loading="lazy" alt="Lámina ${i+2} de ${title}"></a>`).join("")}</div>`:""}</article>`).join("")}</div><div class="highlights">${highlights.map(([id,title,photo])=>`<a href="https://www.instagram.com/stories/highlights/${id}/"><img src="/kokoro/${photo}.jpg" alt="" width="44" height="44"> ${title} ↗</a>`).join("")}</div></section>`;
 
 function home() {
-  return `<section class="hero shell"><div class="hero-copy"><p class="eyebrow">MANGA · FIGURAS · CULTURA ANIME</p><h1>El anime <em>a tu manera.</em></h1><p>Encuentra tu próxima serie, arma un cosplay o elige esa figura que sí cabe junto al monitor.</p><a class="button" href="#experiencias">Explorar experiencias <span aria-hidden="true">↘</span></a></div><div class="brand-collage"><img src="/kokoro/4.jpg" alt="La nobleza de las flores, publicación de Kokoro"><img src="/kokoro/5.jpg" alt="Chainsaw Man, publicación de Kokoro"><img src="/kokoro/6.jpg" alt="Somos quintillizas, publicación de Kokoro"><img src="/kokoro/2.jpg" alt="Novedades de manga en Kokoro"></div></section><section class="shell collection" id="experiencias"><p class="eyebrow">EXPERIENCIAS KOKORO</p><h2>¿Qué quieres hacer hoy?</h2><div class="cards">${cards}</div></section>${feed()}`;
+  return `${offerBanner('/regalos#guia-regalos')}<section class="hero shell"><div class="hero-copy"><p class="eyebrow">MANGA · FIGURAS · CULTURA ANIME</p><h1>El anime <em>a tu manera.</em></h1><p>Encuentra tu próxima serie, arma un cosplay o elige esa figura que sí cabe junto al monitor.</p><a class="button" href="#experiencias">Explorar experiencias <span aria-hidden="true">↘</span></a></div><div class="brand-collage"><img src="/kokoro/4.jpg" alt="La nobleza de las flores, publicación de Kokoro"><img src="/kokoro/5.jpg" alt="Chainsaw Man, publicación de Kokoro"><img src="/kokoro/6.jpg" alt="Somos quintillizas, publicación de Kokoro"><img src="/kokoro/2.jpg" alt="Novedades de manga en Kokoro"></div></section><section class="shell collection" id="experiencias"><p class="eyebrow">EXPERIENCIAS KOKORO</p><h2>¿Qué quieres hacer hoy?</h2><div class="cards">${cards}</div></section>${feed()}`;
 }
 
 function landing(item) {
@@ -52,6 +53,8 @@ if (path[0]==='gracias') {
 if (route) document.title = (campaignCards[route.id]?.[0] ?? route.title)+' | '+baseTitle;
 root.innerHTML = header+`<main id="main" tabindex="-1">${content}</main>`+footer;
 
+bindOffer();
+bindFeedback();
 if(path[0]==='leads') bindExport();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!reduced) animate(document.querySelector('main'),{opacity:[.65,1],y:[6,0]},{duration:.32});

@@ -1,3 +1,4 @@
+import { feedbackPanel } from './conversion.js';
 const leadKey = 'kokoro-academic-leads-v1';
 const resources = {
   regalos: ['guia-mangas-kokoro.pdf', 'guía de regalos'],
@@ -68,7 +69,7 @@ export function thanksPage() {
   const entry=readLeads().find(item=>item.id===current&&item.status==='verificado');
   const resource=resources[entry?.landing?.slice(1)];
   if(!resource) return '<section class="shell text-page"><h1>Verifica tu registro</h1><p>Completa primero el formulario de la landing.</p><a href="/">Volver a Kokoro</a></section>';
-  return `<section class="shell text-page flow-step success-page"><span class="flow-icon" aria-hidden="true">✓</span><p class="eyebrow">Registro completado</p><h1>¡Tu recurso está listo!</h1><ol class="flow-progress"><li>Registro guardado</li><li>Correo confirmado</li><li>PDF disponible</li></ol><div class="success-resource"><span aria-hidden="true">PDF</span><div><h2>Tu ${resource[1]}</h2><p>Guárdala para tu próxima visita a Kokoro.</p><a class="button" href="/recursos/${resource[0]}" download>Descargar mi PDF ↓</a></div></div><p><a href="${entry.landing}">Volver a la landing</a></p></section>`;
+  return `<section class="shell text-page flow-step success-page"><span class="flow-icon" aria-hidden="true">✓</span><p class="eyebrow">Registro completado</p><h1>¡Tu recurso está listo!</h1><ol class="flow-progress"><li>Registro guardado</li><li>Correo confirmado</li><li>PDF disponible</li></ol><div class="success-resource"><span aria-hidden="true">PDF</span><div><h2>Tu ${resource[1]}</h2><p>Guárdala para tu próxima visita a Kokoro.</p><a class="button" href="/recursos/${resource[0]}" download>Descargar mi PDF ↓</a></div></div><p><a href="${entry.landing}">Volver a la landing</a></p></section>${feedbackPanel()}`;
 }
 export function leadsPage() {
   const rows=readLeads();
