@@ -13,3 +13,5 @@ export const highlights = [
 ];
 export const profile = 'https://www.instagram.com/kokorostore.peru/';
 export const whatsapp = 'https://wa.me/51967436478';
+const provinceMessage = 'Hola, Kokoro Store. Estoy en Cajamarca y quisiera consultar el precio y el stock de un producto. ¿Me indican también el costo y el plazo de envío, por favor?';
+export const provinceWhatsApp = whatsapp+'?text='+encodeURIComponent(provinceMessage);

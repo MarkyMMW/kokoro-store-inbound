@@ -25,44 +25,89 @@ function saveCsv(filename,text) {
   link.click();
   link.remove();
 }
-export function leadForm(label,resource) {
-  return `<div id="demo-flow"><form class="resource-form" novalidate><label for="demo-email">Correo electrónico</label><input id="demo-email" name="email" type="email" maxlength="254" autocomplete="email" required aria-describedby="demo-help demo-error"><p id="demo-help">Ingresa tu correo para acceder a la ${resource}. <a href="/privacidad">Privacidad</a></p><p id="demo-error" class="campaign-status" role="status"></p><button class="button campaign-cta" type="submit">${label}</button><p class="academic-note">Tu registro se guarda solo en este navegador.</p></form></div>`;
+export function leadForm(label, title, { ranking = false } = {}) {
+  return `${ranking ? '' : `<button class="button campaign-cta" type="button" data-resource-open aria-haspopup="dialog">${label} <span aria-hidden="true">→</span></button>`}
+    <dialog class="resource-dialog" aria-labelledby="resource-title" aria-describedby="resource-help">
+      <div class="resource-dialog-top"><h2 id="resource-title">${title}</h2><button type="button" class="resource-close" data-resource-close aria-label="Cerrar formulario">×</button></div>
+      <p id="resource-help">El registro se guarda únicamente en este navegador.${ranking?' Si eres menor de edad, pide a tu madre, padre o tutor que complete el formulario con sus propios datos.':''}</p>
+      <form class="resource-form">
+        <label>Nombre<input name="name" autocomplete="name" maxlength="80" required autofocus></label>
+        <label>Número de teléfono<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="26" placeholder="+51" required></label>
+        <label>Correo electrónico<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+        ${ranking?'<label>Apodo para tu PDF (opcional)<input name="alias" maxlength="24" placeholder="Sin datos personales"></label>':''}
+        <div class="resource-consent"><label><input name="consent" type="checkbox" required> Acepto los términos de uso y la política de privacidad.</label><p><a href="/terminos" target="_blank" rel="noopener">Términos de uso</a> · <a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a></p></div>
+        <button class="button campaign-cta" type="submit">${ranking?'Preparar mi PDF':'Continuar'}</button>
+        <p class="campaign-status" role="status"></p>
+      </form>
+      <section class="flow-step resource-verify" hidden>
+        <h3 tabindex="-1">Confirma tu correo</h3>
+        <p>Revisa que <strong data-confirm-address></strong> esté bien escrito para continuar.</p>
+        <button class="button campaign-cta" type="button" data-resource-confirm>Confirmar correo y continuar</button>
+        <button class="resource-edit" type="button" data-resource-edit>Editar mis datos</button>
+        <p role="status"></p>
+      </section>
+    </dialog>`;
 }
 
-export function bindLead(id) {
-  const flow=document.querySelector('#demo-flow');
-  if (!flow) return;
-  const form=flow.querySelector('form');
-  const email=form.elements.email;
-  const error=form.querySelector('#demo-error');
-  function validate(showEmpty=false) {
-    const value=email.value.trim();
-    const valid=value.length<=254 && emailPattern.test(value);
-    const message=valid?'Correo válido.':value||showEmpty?'Escribe un correo electrónico válido.':'';
-    error.textContent=message;
-    error.dataset.valid=String(valid);
-    email.setAttribute('aria-invalid',String(Boolean(message)&&!valid));
-    return valid;
+export function bindLead(id, { prepareRanking, alias = '' } = {}) {
+  const dialog=document.querySelector('.resource-dialog');
+  if (!dialog) return;
+  const form=dialog.querySelector('form');
+  const verify=dialog.querySelector('.resource-verify');
+  const status=form.querySelector('[role=status]');
+  let opener, pending;
+  if (form.elements.alias) form.elements.alias.value=alias;
+  function open(button) {
+    opener=button;
+    dialog.showModal();
   }
-  email.addEventListener('input',()=>validate());
+  function edit() {
+    verify.hidden=true;
+    form.hidden=false;
+    form.elements.email.focus();
+  }
+  function finish(record, error) {
+    try {
+      if (prepareRanking) prepareRanking(record.alias);
+      else sessionStorage.setItem('kokoro-current-verification',record.id);
+      const {alias: unusedAlias, ...contact} = record;
+      const state = prepareRanking ? {status:'registrado'} : {status:'verificado',verifiedAt:new Date().toISOString()};
+      saveLeads([...readLeads(),{...contact,...state}]);
+      location.assign(prepareRanking?'/gracias-ranking':'/recurso');
+    } catch {
+      error.textContent='No pudimos guardar el registro. Verifica que el navegador permita guardar datos para este sitio.';
+    }
+  }
+  document.querySelector('[data-resource-open]')?.addEventListener('click',event=>open(event.currentTarget));
+  dialog.querySelector('[data-resource-close]').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>opener?.focus());
+  dialog.querySelector('[data-resource-edit]').addEventListener('click',edit);
+  dialog.querySelector('[data-resource-confirm]').addEventListener('click',()=>{
+    if (pending) finish(pending,verify.querySelector('[role=status]'));
+  });
+  form.addEventListener('input',event=>event.target.setCustomValidity?.(''));
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    if(!validate(true)){email.focus();return;}
-    const record={id:crypto.randomUUID(),email:email.value.trim().toLowerCase(),landing:'/'+id,origen:campaignOrigin()?.key || 'directo',date:new Date().toISOString(),status:'pendiente'};
-    try {saveLeads([...readLeads(),record]);}
-    catch {error.textContent='No pudimos guardar el registro en este navegador.';return;}
-    flow.innerHTML=`<section class="flow-step"><span class="flow-icon" aria-hidden="true">✉</span><p class="flow-kicker">Paso 2 de 3</p><h3 tabindex="-1">Confirma tu correo</h3><p>Registro guardado para <strong>${escape(record.email)}</strong>. Confirma que escribiste el correo correcto para continuar.</p><button class="button campaign-cta" type="button">Confirmar correo y continuar</button><p role="status"></p></section>`;
-    flow.querySelector('h3').focus();
-    flow.querySelector('button').addEventListener('click',()=>{
-      try {
-        const leads=readLeads();
-        if(!leads.some(item=>item.id===record.id)) throw new Error();
-        saveLeads(leads.map(item=>item.id===record.id?{...item,status:'verificado',verifiedAt:new Date().toISOString()}:item));
-        sessionStorage.setItem('kokoro-current-verification',record.id);
-      } catch {flow.querySelector('[role=status]').textContent='No pudimos verificar el registro. Vuelve a iniciar el formulario.';return;}
-      location.assign('/recurso');
-    });
+    status.textContent='';
+    const values=Object.fromEntries(new FormData(form));
+    const phone=values.phone.trim();
+    const email=values.email.trim().toLowerCase();
+    const name=values.name.trim();
+    for (const [key,valid,message] of [
+      ['name',Boolean(name),'Escribe tu nombre.'],
+      ['phone',/^\+?[\d\s()-]+$/.test(phone)&&/^\d{7,15}$/.test(phone.replace(/\D/g,'')),'Escribe un número de teléfono válido.'],
+      ['email',emailPattern.test(email),'Escribe un correo electrónico válido.'],
+    ]) {
+      if (!valid) {form.elements[key].setCustomValidity(message);form.reportValidity();return;}
+    }
+    pending={id:crypto.randomUUID(),name,phone,email,alias:values.alias?.trim(),consent:true,landing:'/'+id,origen:campaignOrigin()?.key || 'directo',date:new Date().toISOString()};
+    if (prepareRanking) {finish(pending,status);return;}
+    verify.querySelector('[data-confirm-address]').textContent=email;
+    form.hidden=true;
+    verify.hidden=false;
+    verify.querySelector('h3').focus();
   });
+  return open;
 }
 export function thanksPage() {
   let current;

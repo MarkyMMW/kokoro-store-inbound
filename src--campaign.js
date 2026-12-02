@@ -71,15 +71,15 @@ export function campaign(id) {
 }
 
 function ranking() {
-  return `<section id="ranking" class="campaign-body shell"><h2>Arma tu ranking</h2><p>Asigna un rango de S a C a cada protagonista. Puedes repetir rangos.</p><form class="rank-form"><div class="rank-progress"><span data-rank-progress>0 de 6 protagonistas clasificados</span><progress aria-label="Protagonistas clasificados" max="6" value="0"></progress></div><div class="rank-grid">${heroes.map((hero,i)=>`<label class="rank-card"><img src="${portraits[i]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${hero}</span><select name="hero-${i}" required><option value="">Elige rango</option>${ranks.map(rank=>`<option>${rank}</option>`).join('')}</select></label>`).join('')}</div><div class="rank-actions"><label>Alias para tu ranking <input name="alias" maxlength="24" required placeholder="Usa un apodo, no tu nombre"></label><p class="academic-note">Tu alias y ranking se guardan en este navegador. Elige un apodo sin datos personales.</p><button class="button campaign-cta" type="submit">Guardar mi ranking <span aria-hidden="true">→</span></button><p class="campaign-status" role="status"></p></div></form></section>`;
+  return `<section id="ranking" class="campaign-body shell"><h2>Arma tu ranking</h2><p>Asigna un rango de S a C a cada protagonista. Puedes repetir rangos.</p><form class="rank-form"><div class="rank-progress"><span data-rank-progress>0 de 6 protagonistas clasificados</span><progress aria-label="Protagonistas clasificados" max="6" value="0"></progress></div><div class="rank-grid">${heroes.map((hero,i)=>`<label class="rank-card"><img src="${portraits[i]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${hero}</span><select name="hero-${i}" required><option value="">Elige rango</option>${ranks.map(rank=>`<option>${rank}</option>`).join('')}</select></label>`).join('')}</div><div class="rank-actions"><p>Completa los rangos y solicita gratis tu ranking en PDF.</p><button class="button campaign-cta" type="submit" aria-haspopup="dialog">Obtener mi tier list gratis <span aria-hidden="true">→</span></button></div></form>${leadForm("", "Obtén tu tier list gratis", {ranking:true})}</section>`;
 }
 
 function giftGuide() {
-  return `<section id="guia-regalos" class="campaign-body shell"><h2>Elige por lo que le gusta leer</h2><p>Para regalar en Navidad, confirma primero la serie, el tomo que le falta y el presupuesto.</p><label class="gift-filter">¿Qué género le gusta?<select id="gift-genre"><option value="">Ver todas las opciones</option>${manga.map(([, ,genre])=>`<option>${genre}</option>`).join('')}</select></label><div class="gift-grid">${manga.map(([img,title,genre,tip])=>`<article data-genre="${genre}"><img src="/kokoro/${img}.jpg" alt="" loading="lazy"><div><p class="campaign-label">${genre}</p><h3>${title}</h3><p>${tip}</p>${mangaOffer(img)}<a class="button campaign-cta" data-manga-inquiry href="${inquiry('Hola, Kokoro. ¿Cuál es el precio y la disponibilidad de '+title+'? Quisiera reservar si tienen stock.')}">Consultar oferta por WhatsApp ↗</a></div></article>`).join('')}</div><aside class="campaign-box" id="captacion"><h3>Llévate la guía de regalos</h3><p>Incluye recomendaciones, una lista para revisar antes de pagar y espacio para anotar tu presupuesto.</p>${leadForm('Recibir mi guía gratis','guía')}</aside></section>`;
+  return `<section id="guia-regalos" class="campaign-body shell"><h2>Elige por lo que le gusta leer</h2><p>Para regalar en Navidad, confirma primero la serie, el tomo que le falta y el presupuesto.</p><label class="gift-filter">¿Qué género le gusta?<select id="gift-genre"><option value="">Ver todas las opciones</option>${manga.map(([, ,genre])=>`<option>${genre}</option>`).join('')}</select></label><div class="gift-grid">${manga.map(([img,title,genre,tip])=>`<article data-genre="${genre}"><img src="/kokoro/${img}.jpg" alt="" loading="lazy"><div><p class="campaign-label">${genre}</p><h3>${title}</h3><p>${tip}</p>${mangaOffer(img)}<a class="button campaign-cta" data-manga-inquiry href="${inquiry('Hola, Kokoro. ¿Cuál es el precio y la disponibilidad de '+title+'? Quisiera reservar si tienen stock.')}">Consultar oferta por WhatsApp ↗</a></div></article>`).join('')}</div><aside class="campaign-box" id="captacion"><h3>Llévate la guía de regalos</h3><p>Incluye recomendaciones, una lista para revisar antes de pagar y espacio para anotar tu presupuesto.</p>${leadForm('Recibir mi guía gratis','Obtén tu guía de regalos gratis')}</aside></section>`;
 }
 
 function checklist() {
-  return `<section id="checklist" class="campaign-body shell"><h2>Cuatro comprobaciones antes de comprar</h2><p>Usa la referencia del fabricante para la edición exacta de tu figura.</p><div class="inspection-grid">${inspection.map(([title,tip])=>`<article><h3>${title}</h3><p>${tip}</p></article>`).join('')}</div><label class="compare-control">Desliza para dar más espacio a una referencia<input id="compare-range" type="range" min="35" max="65" value="50"></label><div class="compare-grid"><article><img class="comparison-image" src="https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product/image/product/20160913/5948/41309/large/0bf6e1356a190c181ca43ed6c2ce3ddd.jpg" alt="Foto oficial de la figura Nendoroid Chuya Nakahara número 676" loading="lazy"><h3>Chuya Nakahara 676 · Referencia oficial</h3><p>El número, los accesorios y los rasgos coinciden con la ficha oficial de la misma edición.</p><a href="https://www.goodsmile.com/en/product/3691/Nendoroid%2BChuya%2BNakahara">Ver ficha oficial de Good Smile ↗</a></article><article><img class="comparison-image" src="https://support.goodsmile.com/hc/article_attachments/44334648842905" alt="Caja falsificada de Chuya Nakahara documentada por Good Smile Company" loading="lazy"><h3>Chuya Nakahara 676 · Caja falsificada</h3><p>En este caso documentado faltan los logotipos y la declaración de derechos. Pide fotos de la caja, de la base y de las piezas antes de reservar.</p><a href="https://support.goodsmile.com/hc/en-us/articles/39729124039449-Bootleg-Information-Nendoroid-series">Consultar avisos del fabricante ↗</a></article></div><aside class="campaign-box"><h3>Guarda tu checklist</h3><p>Incluye puntos para revisar cualquier figura y un bloque específico para Nendoroid.</p>${leadForm('Recibir mi checklist gratis','checklist')}</aside><aside class="campaign-box"><h3>Nendoroid Chuya Nakahara 676</h3><p>Figura coleccionable de Good Smile Company. Consulta el precio y la disponibilidad de este modelo con Kokoro.</p></aside><p class="campaign-contact"><a class="button campaign-cta" href="${inquiry('Hola, Kokoro. ¿Me pueden enviar fotos, precio y disponibilidad de sus figuras originales? Quisiera reservar si hay stock.')}">Consultar para reservar una figura ↗</a></p></section>`;
+  return `<section id="checklist" class="campaign-body shell"><h2>Cuatro comprobaciones antes de comprar</h2><p>Usa la referencia del fabricante para la edición exacta de tu figura.</p><div class="inspection-grid">${inspection.map(([title,tip])=>`<article><h3>${title}</h3><p>${tip}</p></article>`).join('')}</div><label class="compare-control">Desliza para dar más espacio a una referencia<input id="compare-range" type="range" min="35" max="65" value="50"></label><div class="compare-grid"><article><img class="comparison-image" src="https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product/image/product/20160913/5948/41309/large/0bf6e1356a190c181ca43ed6c2ce3ddd.jpg" alt="Foto oficial de la figura Nendoroid Chuya Nakahara número 676" loading="lazy"><h3>Chuya Nakahara 676 · Referencia oficial</h3><p>El número, los accesorios y los rasgos coinciden con la ficha oficial de la misma edición.</p><a href="https://www.goodsmile.com/en/product/3691/Nendoroid%2BChuya%2BNakahara">Ver ficha oficial de Good Smile ↗</a></article><article><img class="comparison-image" src="https://support.goodsmile.com/hc/article_attachments/44334648842905" alt="Caja falsificada de Chuya Nakahara documentada por Good Smile Company" loading="lazy"><h3>Chuya Nakahara 676 · Caja falsificada</h3><p>En este caso documentado faltan los logotipos y la declaración de derechos. Pide fotos de la caja, de la base y de las piezas antes de reservar.</p><a href="https://support.goodsmile.com/hc/en-us/articles/39729124039449-Bootleg-Information-Nendoroid-series">Consultar avisos del fabricante ↗</a></article></div><aside class="campaign-box"><h3>Guarda tu checklist</h3><p>Incluye puntos para revisar cualquier figura y un bloque específico para Nendoroid.</p>${leadForm('Recibir mi checklist gratis','Obtén tu checklist gratis')}</aside><aside class="campaign-box"><h3>Nendoroid Chuya Nakahara 676</h3><p>Figura coleccionable de Good Smile Company. Consulta el precio y la disponibilidad de este modelo con Kokoro.</p></aside><p class="campaign-contact"><a class="button campaign-cta" href="${inquiry('Hola, Kokoro. ¿Me pueden enviar fotos, precio y disponibilidad de sus figuras originales? Quisiera reservar si hay stock.')}">Consultar para reservar una figura ↗</a></p></section>`;
 }
 
 function completedRanking() {
@@ -159,7 +159,6 @@ export function bindCampaign(id) {
   }
   const saved = readRanking();
   if (saved) {
-    form.elements.alias.value = saved.alias;
     for (const field of selections) if (ranks.includes(saved[field.name])) {
       field.value = saved[field.name];
       field.closest('label').dataset.rank = field.value;
@@ -175,18 +174,20 @@ export function bindCampaign(id) {
       animate(card.querySelector('img'), {scale:[1,1.04,1]}, {duration:.32});
     }
   });
+  const openAccess = bindLead('anime', {
+    alias: saved?.alias || '',
+    prepareRanking(alias) {
+      const data = Object.fromEntries(new FormData(form));
+      const values = JSON.stringify({...data,alias:alias || 'Fan de Kokoro',origen:campaignOrigin()?.key || 'directo'});
+      let stored = false;
+      for (const storage of ['localStorage','sessionStorage']) {
+        try { window[storage].setItem(rankingKey,values); stored = true; } catch {}
+      }
+      if (!stored) throw new Error('Ranking storage unavailable');
+    },
+  });
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
-    const status = form.querySelector('[role=status]');
-    const alias = data.alias.trim();
-    if (!alias) { status.textContent='Escribe un alias para continuar.'; form.elements.alias.focus(); return; }
-    const values = JSON.stringify({...data,alias,origen:campaignOrigin()?.key || 'directo'});
-    let stored = false;
-    for (const storage of ['localStorage','sessionStorage']) {
-      try { window[storage].setItem(rankingKey,values); stored = true; } catch {}
-    }
-    if (stored) location.assign('/gracias-ranking');
-    else status.textContent='Permite el almacenamiento de este sitio en tu navegador para guardar el ranking.';
+    openAccess?.(event.submitter || form.querySelector('button'));
   });
 }

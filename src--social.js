@@ -47,7 +47,9 @@ const actions = (post, style='') => {
   const [likes, comments, saves, shares] = post.counts;
   return `<div class="social-actions ${style}">${action(fb?'react':'like',fb?'like':'heart',fb?'Reaccionar':'Me gusta',likes)}${action('comments','comment','Comentarios',comments)}${!fb&&style==='inline'?action('share','share','Compartir',shares)+action('send','send','Enviar',false):''}${action('save','save','Guardar',saves)}${fb||style!=='inline'?action('share','share','Compartir',shares):''}${fb?'<span class="reaction-preview" aria-label="Reacciones">👍 ❤️ 😮</span>':''}</div>`;
 };
-const call = post => post.destination ? `<a class="social-cta" href="${post.destination}">${post.cta} <span aria-hidden="true">↗</span></a>` : `<p>${post.cta}</p><button type="button" class="social-cta" data-social="dm">ESCRÍBENOS POR DM ${icon('send')}</button>`;
+const call = post => post.whatsapp
+  ? `<p>${post.cta}</p><a class="social-cta" href="${post.whatsapp}">ESCRÍBENOS POR WHATSAPP ${icon('send')}</a>`
+  : `<a class="social-cta" href="${post.destination}">${post.cta} <span aria-hidden="true">↗</span></a>`;
 const caption = post => `<div class="social-caption"><h1>${post.title}</h1><p class="social-tags">${post.tags}</p>${call(post)}</div>`;
 
 function instagram(post) {

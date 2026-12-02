@@ -68,6 +68,33 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--display);line-height:.94}h1{f
 .rank-result-row[data-rank=C] strong { background:#c4d8ff; }
 .rank-thanks [data-rank-alias] { overflow-wrap:anywhere; }
 .rank-thanks [data-rank-pdf-status]:empty { display:none; }
+.resource-dialog {
+  width:min(32rem,calc(100% - 1.5rem)); max-height:calc(100dvh - 1.5rem); overflow:auto;
+  color:inherit; background:#fffbf8; border:1px solid #3320393d; border-top:5px solid var(--accent,#6136bb);
+  border-radius:1rem; padding:clamp(1rem,4vw,1.6rem); box-shadow:0 18px 75px #14092059;
+}
+.resource-dialog::backdrop { background:#1b1029aa; backdrop-filter:blur(5px); }
+.resource-dialog-top { display:flex; justify-content:space-between; align-items:flex-start; gap:.65rem; }
+.resource-dialog-top h2 { font-size:clamp(1.55rem,5vw,2.2rem); line-height:1.05; margin:0 0 .55rem; }
+.resource-close {
+  display:grid; place-items:center; flex:none; min-height:40px; width:40px; border-radius:50%;
+  border:1px solid #3c25454d; background:#f1e7f6; color:#272034; font:700 1.45rem/1 system-ui; cursor:pointer;
+}
+.resource-dialog #resource-help { font-size:.86rem; margin:0 0 .75rem; }
+.resource-dialog .resource-form label { max-width:none; margin:.6rem 0; gap:.26rem; font-size:.88rem; }
+.resource-dialog .resource-form input:not([type=checkbox]) { min-height:44px; padding:.48rem .65rem; font-size:1rem; }
+.resource-dialog .resource-consent { margin:.75rem 0; }
+.resource-dialog .resource-consent label { display:flex; align-items:flex-start; gap:.6rem; }
+.resource-dialog .resource-consent input { width:1.1rem; min-width:1.1rem; height:1.1rem; min-height:0; margin:.12rem 0 0; accent-color:var(--accent); }
+.resource-dialog .resource-consent p { font-size:.8rem; margin:.25rem 0 .7rem; }
+.resource-dialog .resource-verify h3 { font-size:1.65rem; margin:.4rem 0; }
+.resource-dialog .resource-verify strong { overflow-wrap:anywhere; }
+.resource-dialog .resource-edit { background:transparent; color:inherit; border:0; text-decoration:underline; cursor:pointer; margin:.6rem .2rem; padding:.35rem; }
+.resource-dialog [role=status]:empty { display:none; }
+@media(prefers-reduced-motion:no-preference) {
+  .resource-dialog[open] { animation:resource-enter .26s ease both; }
+  @keyframes resource-enter { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:none; } }
+}
 @media(max-width:410px) { .rank-result-row { grid-template-columns:5.4rem minmax(0,1fr); gap:.55rem; } .rank-card { padding:.75rem; } }
 @media(prefers-reduced-motion:no-preference) {
   .campaign-anime .campaign-hero h1 { animation:rank-slide .55s .1s ease both; }

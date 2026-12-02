@@ -2,7 +2,7 @@ import { bindFeedback, bindOffer, offerBanner } from './conversion.js';
 import { thanksPage, leadsPage, bindExport } from './demo-leads.js';
 import { animate } from 'motion';
 import { routes, getResult } from './routes.js';
-import { posts, highlights, profile, whatsapp } from './instagram.js';
+import { posts, highlights, profile, whatsapp, provinceWhatsApp } from './instagram.js';
 import { campaign, campaignIds, bindCampaign, rankingThanks, bindRankingThanks } from './campaign.js';
 import { socialHub, socialScreen, bindSocial } from './social.js';
 import { socialPosts } from './social-content.js';
@@ -17,8 +17,7 @@ const instagram = profile;
 const header = `<header class="shell top"><a class="logo" href="/" ><img src="/kokoro/0.jpg" width="52" height="52" alt=""><span class="wordmark">KOKORO<small>STORE PERÚ</small></span></a><nav aria-label="Navegación principal"><a href="/#experiencias">Experiencias</a><a href="/redes">Simulaciones redes sociales</a><a href="/#instagram">Instagram de la tienda</a><a href="/blog">Blog</a><a href="${whatsapp}">WhatsApp ↗</a></nav></header>`;
 const footer = `<footer class="shell foot"><div><strong>KOKORO STORE</strong><p>Figuras de acción y mangas.<br>Av. Arenales 1737, Lince · tiendas 217, 218, 219 y 508.</p></div><div><a href="${whatsapp}">WhatsApp 967 436 478 ↗</a> <a href="/privacidad">Privacidad</a> <a href="${instagram}">@kokorostore.peru ↗</a></div></footer>`;
 const campaignCards = {anime:['Tier list de anime','Ordena a tus protagonistas favoritos y comparte tu ranking.'],regalos:['Guía de regalos de manga','Elige un manga para regalar esta Navidad.'],setup:['Figuras originales','Aprende a revisar una figura antes de comprar.']};
-const provinceMessage = 'Hola, Kokoro Store. Estoy en Cajamarca y quisiera consultar el precio y el stock de un producto. ¿Me indican también el costo y el plazo de envío, por favor?';
-const experiences = [...routes, {id:'provincia', icon:'📦', title:'Compra desde provincia', summary:'Consulta por WhatsApp el precio, el stock y el envío a Cajamarca.', href:whatsapp+'?text='+encodeURIComponent(provinceMessage)}];
+const experiences = [...routes, {id:'provincia', icon:'📦', title:'Compra desde provincia', summary:'Consulta por WhatsApp el precio, el stock y el envío a Cajamarca.', href:provinceWhatsApp}];
 const cards = experiences.map((item,index)=>`<a class="card ${item.id}" href="${item.href ?? ('/'+item.id)}"><span class="card-top"><span>0${index+1}</span><span aria-hidden="true">↗</span></span><span class="card-icon" aria-hidden="true">${item.icon}</span><h3>${campaignCards[item.id]?.[0] ?? item.title}</h3><p>${campaignCards[item.id]?.[1] ?? item.summary}</p></a>`).join('');
 
 function field([key,label,type]) {
@@ -47,7 +46,8 @@ if (!path.length) content = home();
 if (path.length===1 && route) content = campaignIds.includes(route.id) ? campaign(route.id) : landing(route);
 if (path[0]==='blog' && path.length===1) content = blog();
 if (path[0]==='blog' && requestedArticle) content = article(requestedArticle);
-if (path[0]==='privacidad') content = staticPage('Privacidad','El formulario usa el correo para verificar la solicitud y entregar el recurso. El registro incluye la herramienta, el origen de la visita y las respuestas necesarias para preparar el recurso. Para consultas sobre tus datos, contacta a Kokoro Store por Instagram.');
+if (path[0]==='privacidad') content = staticPage('Privacidad','Al solicitar un recurso, este navegador guarda el nombre, el teléfono, el correo, la aceptación y el origen de la visita. El sitio no envía esos datos a un servidor ni confirma el correo por mensaje. El PDF del ranking solo muestra el apodo y los rangos. Puedes borrar los registros desde la configuración de datos de tu navegador.');
+if (path[0]==='terminos') content = staticPage('Términos de uso','La tier list, la guía y el checklist están disponibles gratis para uso personal. Si eres menor de edad, pide a tu madre, padre o tutor que complete el formulario con sus propios datos. Las consultas que decidas enviar por WhatsApp se gestionan en esa plataforma. Consulta cómo se guardan los datos en este sitio.', '<p><a href="/privacidad">Leer la política de privacidad →</a></p>');
 if(path[0]==='gracias-demo'||path[0]==='recurso') content=thanksPage();
 const rankingDone = path.length===1 && path[0]==='gracias-ranking';
 if (rankingDone) {

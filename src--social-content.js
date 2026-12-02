@@ -1,3 +1,5 @@
+import { provinceWhatsApp } from './instagram.js';
+
 const account = 'kokorostore.peru';
 
 export const socialPosts = {
@@ -28,14 +30,15 @@ export const socialPosts = {
   alex: {
     name: 'Alex', network: 'Instagram', layout: 'feed', account,
     title: '¿Vives en Cajamarca y te gusta el anime?',
-    cta: '¡Tu colección no tiene que esperar! Escríbenos por DM y cuéntanos qué anime, manga o figura estás buscando. Te ayudamos a revisar opciones, disponibilidad y envío a Cajamarca',
+    cta: '¡Tu colección no tiene que esperar! Escríbenos por WhatsApp y cuéntanos qué manga o figura buscas. Te ayudamos a consultar opciones, precios y envíos a Cajamarca.',
+    whatsapp: provinceWhatsApp,
     tags: '#Cajamarca #MangaPerú #KokoroStore', counts: [234, 13, 46, 22],
     slides: [
       ['Verifica nombre y edición', '/redes-media/cajamarca-1.webp'],
       ['Consulta precio y stock', '/redes-media/cajamarca-2.webp'],
       ['Considera el costo de envío', '/redes-media/cajamarca-3.webp'],
       ['Revisa próximos lanzamientos', '/redes-media/cajamarca-4.webp'],
-      ['Contáctanos por DM', '/redes-media/cajamarca-5.webp'],
+      ['Contáctanos por WhatsApp', '/redes-media/cajamarca-5.webp'],
     ],
     comments: [['tinta.serrana', 'Gracias por incluir el envío en la lista.'], ['anaquel.norte', 'Ya tengo anotada la edición que quiero.']],
     message: '¡Hola, Kokoro! Soy Alex, de Cajamarca. Busco el tomo 1 de La nobleza de las flores. ¿Me confirman el precio, si hay stock y cuánto costaría el envío?',
