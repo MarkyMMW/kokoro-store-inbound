@@ -6,14 +6,8 @@ const mangaPrices = {
   '3': { regular: 59.90, offer: 49.90 },
 };
 const mangaOfferEnd = Date.parse('2026-12-05T00:00:00-05:00');
-const offerKey = 'kokoro-black-friday-demo-end';
 const reviewKey = 'kokoro-resource-feedback';
 const soles = amount => 'S/ ' + amount.toFixed(2);
-
-export function offerBanner(link, { mangaClock = false } = {}) {
-  if (mangaClock) return giftBanner(link);
-  return `<section class="black-friday" aria-label="Oferta Black Friday"><div class="shell black-friday-inner"><div><strong data-offer-title>Precio especial por Black Friday</strong><p>Precios y disponibilidad sujetos a confirmación</p></div><time data-offer-clock role="timer" aria-label="Tiempo restante de la oferta">24:00:00</time><a class="button" href="${link}">Ver mangas en oferta</a></div></section>`;
-}
 
 export function mangaOffer(id) {
   const { regular, offer } = mangaPrices[id];
@@ -24,31 +18,8 @@ export function mangaOffer(id) {
 }
 
 export function bindOffer() {
-  const gift = document.querySelector('[data-gift-clock]');
-  if (gift) {
-    bindMangaOffers();
-    bindGiftClock(gift);
-    return;
-  }
-  const clock = document.querySelector('[data-offer-clock]');
-  if (!clock) return;
-  let deadline = Date.now() + 24 * 60 * 60 * 1000;
-  try {
-    const previous = Number(localStorage.getItem(offerKey));
-    if (previous > 0) deadline = previous;
-    else localStorage.setItem(offerKey, String(deadline));
-  } catch {}
-  function tick() {
-    const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-    clock.textContent = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
-      .map(value => String(value).padStart(2, '0')).join(':');
-    if (remaining) return;
-    document.querySelector('[data-offer-title]').textContent = 'La promoción terminó';
-    clock.closest('section').querySelector('a').textContent = 'Ver mangas';
-    clearInterval(timer);
-  }
-  const timer = setInterval(tick, 1000);
-  tick();
+  if (document.querySelector('[data-manga-regular]')) bindMangaOffers();
+  for (const clock of document.querySelectorAll('[data-gift-clock]')) bindGiftClock(clock);
 }
 
 function bindMangaOffers() {
@@ -72,7 +43,7 @@ function bindMangaOffers() {
 }
 
 const giftCycle = 24 * 60 * 60;
-function giftBanner(link) {
+export function offerBanner(link) {
   return `<section class="gift-banner" aria-label="Cuenta regresiva de la guía de regalos">
     <div class="gift-clock-fx" aria-hidden="true">
       <div class="gift-clock-speed"></div><div class="gift-clock-wave"></div>
