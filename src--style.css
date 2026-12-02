@@ -68,6 +68,65 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--display);line-height:.94}h1{f
 .black-friday p { margin:.25rem 0 0; color:#f3cfdf; }
 .black-friday time { color:#ffd6e8; font-size:clamp(1.5rem,4vw,2.2rem); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.06em; }
 .black-friday .button { background:#f75990; color:#241121; border-color:#f75990; }
+/* /regalos: the clock is its own manga panel inside the existing banner. */
+.gift-clock {
+  --timer-hue:142;
+  --timer-intensity:0;
+  --timer-urgency:0;
+  --energy:1;
+  --timer-light:hsl(var(--timer-hue) 88% 76%);
+  --timer-neon:hsl(var(--timer-hue) calc(82% + var(--timer-intensity)*18%) 58%);
+  position:relative;
+  isolation:isolate;
+  flex:0 1 25rem;
+  min-width:0;
+  max-width:100%;
+  padding:2px;
+  color:var(--timer-light);
+  border:2px solid var(--timer-light);
+  border-radius:12px 3px;
+  background:#1b0d19;
+  box-shadow:0 0 calc(13px + var(--timer-intensity)*18px) color-mix(in srgb,var(--timer-neon) 49%,transparent),inset 0 0 9px var(--timer-neon);
+}
+.gift-clock-face { position:relative; display:grid; justify-items:center; gap:5px; padding:11px clamp(13px,3vw,36px) 13px; }
+.gift-clock-status { color:#fff1df; background:#2b1325; border:1px solid var(--timer-light); border-radius:3px; transform:skewX(-7deg); padding:2px 9px; font-size:.73rem; font-weight:800; letter-spacing:.055em; line-height:1.35; }
+.gift-clock-digits { display:flex; align-items:center; gap:clamp(2px,.6vw,8px); font:900 clamp(1.75rem,3.4vw,3.2rem)/1 var(--display),sans-serif; font-variant-numeric:tabular-nums; }
+.gift-clock-digits b { font:inherit; opacity:.88; }
+.gift-clock-cell { position:relative; display:grid; place-items:center; min-width:2.15ch; padding:.08em .13em .13em; overflow:hidden; perspective:200px; border-radius:5px; background:linear-gradient(#301829,#1b101b 50%,#2a1427 51%); border:1px solid color-mix(in srgb,var(--timer-light) 48%,#4e2439); }
+.gift-clock-cell::after { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:currentColor; opacity:.19; pointer-events:none; }
+.gift-clock-roll { display:block; text-shadow:0 0 calc(7px + var(--timer-intensity)*11px) color-mix(in srgb,var(--timer-neon) 67%,transparent); }
+.gift-clock-meter { width:100%; height:8px; background:#2e142c; border:1px solid var(--timer-light); overflow:hidden; border-radius:2px; transform:skewX(-13deg); margin-top:4px; }
+.gift-clock-energy { height:100%; transform-origin:left; transform:scaleX(var(--energy)); background:repeating-linear-gradient(110deg,var(--timer-light) 0 9px,var(--timer-neon) 10px 12px); }
+.gift-clock-fx { position:absolute; inset:0; overflow:hidden; border-radius:inherit; pointer-events:none; }
+.gift-clock-speed,.gift-clock-wave { position:absolute; inset:-35%; }
+.gift-clock-speed { background:repeating-linear-gradient(125deg,transparent 0 15px,var(--timer-neon) 16px,transparent 18px 35px); mask-image:radial-gradient(ellipse,transparent 35%,#000 80%); opacity:calc(.17 + var(--timer-intensity)*.27); animation:gift-speed calc(5s - var(--timer-intensity)*2s) linear infinite; }
+.gift-clock-wave { inset:0; z-index:1; opacity:0; background:linear-gradient(113deg,transparent 31%,var(--timer-neon) 47%,var(--timer-light) 51%,transparent 64%); mix-blend-mode:screen; animation:gift-wave 6s ease-in-out infinite; }
+.gift-clock-wave::after { content:""; position:absolute; inset:0; border-block:2px solid var(--timer-light); }
+.gift-clock-face { z-index:1; }
+.gift-clock-digits { position:relative; }
+.gift-clock-digits::after { content:""; position:absolute; z-index:1; inset:0; pointer-events:none; background:linear-gradient(113deg,transparent 38%,var(--timer-neon) 50%,transparent 62%); mix-blend-mode:screen; animation:gift-wave 6s ease-in-out infinite; }
+.gift-clock-petal { position:absolute; top:-12%; left:calc(4% + var(--i)*18%); width:8px; height:13px; border-radius:75% 25% 65% 35%; background:#ff9bb9; animation:gift-petal calc(6s + var(--i)*.52s) linear infinite; animation-delay:calc(var(--i)*-1.24s); }
+.gift-clock-spark { position:absolute; left:7%; top:15%; color:var(--timer-light); text-shadow:0 0 9px var(--timer-neon); font-size:1.22rem; animation:gift-spark calc(3.7s - var(--timer-urgency)*2.4s) ease-in-out infinite; }
+.gift-clock-spark:nth-last-child(2) { left:auto; right:7%; top:51%; animation-delay:-1.1s; }
+.gift-clock-spark:last-child { left:14%; top:auto; bottom:11%; animation-delay:-2.1s; }
+.gift-clock-sound { position:absolute; z-index:1; color:var(--timer-light); opacity:0; font:900 clamp(.55rem,1.15vw,.86rem)/1 system-ui,sans-serif; left:4%; top:39%; animation:gift-sound 9s ease-in-out infinite; }
+.gift-clock-sound:nth-of-type(2) { left:auto; right:4%; top:27%; animation-delay:-3s; }
+.gift-clock-sound:nth-of-type(3) { left:auto; right:6%; top:auto; bottom:12%; animation-delay:-6s; }
+@keyframes gift-speed { to { transform:translate3d(35px,-24px,0); } }
+@keyframes gift-wave { 0%,12% { transform:translateX(-100%); opacity:0; } 30%,50% { opacity:calc(.18 + var(--timer-intensity)*.24); } 70%,100% { transform:translateX(105%); opacity:0; } }
+@keyframes gift-petal { from { transform:translate3d(0,0,0) rotate(-36deg); opacity:0; } 17%,74% { opacity:.72; } to { transform:translate3d(31px,155px,0) rotate(225deg); opacity:0; } }
+@keyframes gift-spark { 0%,100% { opacity:.16; transform:scale(.72); } 50% { opacity:calc(.65 + var(--timer-urgency)*.35); transform:scale(calc(1 + var(--timer-urgency)*.4)); } }
+@keyframes gift-sound { 0%,7%,43%,100% { opacity:0; transform:translateY(5px) rotate(-9deg); } 13%,31% { opacity:.88; transform:translateY(0) rotate(-9deg); } }
+.gift-clock-paused *,.gift-clock-paused *::after { animation-play-state:paused!important; }
+@media(max-width:680px) {
+  .gift-clock { flex-basis:100%; max-width:25rem; order:1; }
+  .gift-clock-digits { font-size:clamp(1.9rem,8vw,2.8rem); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gift-clock,.gift-clock-roll,.gift-clock-energy { opacity:1!important; }
+  .gift-clock,.gift-clock-roll { transform:none!important; }
+  .gift-clock-fx,.gift-clock-digits::after { display:none; }
+}
 .gift-grid .manga-price { display:flex; align-items:baseline; flex-wrap:wrap; gap:.4rem .65rem; margin-bottom:0; }
 .manga-price strong { font-size:1.5rem; }
 .manga-price span { background:#ddf6e7; color:#18492c; border-radius:.4rem; font-size:.85rem; padding:.15rem .45rem; }

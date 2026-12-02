@@ -1,3 +1,5 @@
+import { animate } from 'motion';
+
 const demoPrices = {
   '4': { regular: 89.90, offer: 74.90, stock: 2 },
   '6': { regular: 49.90, offer: 39.90, stock: 3 },
@@ -7,8 +9,11 @@ const offerKey = 'kokoro-black-friday-demo-end';
 const reviewKey = 'kokoro-resource-feedback';
 const soles = amount => 'S/ ' + amount.toFixed(2);
 
-export function offerBanner(link) {
-  return `<section class="black-friday" aria-label="Oferta Black Friday"><div class="shell black-friday-inner"><div><strong data-offer-title>Precio especial por Black Friday</strong><p>Precios y disponibilidad sujetos a confirmación</p></div><time data-offer-clock role="timer" aria-label="Tiempo restante de la oferta">24:00:00</time><a class="button" href="${link}">Ver mangas en oferta</a></div></section>`;
+export function offerBanner(link, { mangaClock = false } = {}) {
+  const title = mangaClock ? 'La promoción terminó' : 'Precio especial por Black Friday';
+  const clock = mangaClock ? giftClock() : '<time data-offer-clock role="timer" aria-label="Tiempo restante de la oferta">24:00:00</time>';
+  const cta = mangaClock ? 'Ver mangas' : 'Ver mangas en oferta';
+  return `<section class="black-friday" aria-label="Oferta Black Friday"><div class="shell black-friday-inner"><div><strong data-offer-title>${title}</strong><p>Precios y disponibilidad sujetos a confirmación</p></div>${clock}<a class="button" href="${link}">${cta}</a></div></section>`;
 }
 
 export function mangaOffer(id) {
@@ -17,6 +22,12 @@ export function mangaOffer(id) {
 }
 
 export function bindOffer() {
+  const gift = document.querySelector('[data-gift-clock]');
+  if (gift) {
+    showRegularPrices();
+    bindGiftClock(gift);
+    return;
+  }
   const clock = document.querySelector('[data-offer-clock]');
   if (!clock) return;
   let deadline = Date.now() + 24 * 60 * 60 * 1000;
@@ -32,15 +43,119 @@ export function bindOffer() {
     if (remaining) return;
     document.querySelector('[data-offer-title]').textContent = 'La promoción terminó';
     clock.closest('section').querySelector('a').textContent = 'Ver mangas';
-    for (const price of document.querySelectorAll('[data-manga-price]')) {
-      price.textContent = price.dataset.regular;
-      price.previousElementSibling.hidden = true;
-      price.nextElementSibling.hidden = true;
-    }
+    showRegularPrices();
     clearInterval(timer);
   }
   const timer = setInterval(tick, 1000);
   tick();
+}
+
+function showRegularPrices() {
+  for (const price of document.querySelectorAll('[data-manga-price]')) {
+    price.textContent = price.dataset.regular;
+    price.previousElementSibling.hidden = true;
+    price.nextElementSibling.hidden = true;
+  }
+}
+
+const giftCycle = 24 * 60 * 60;
+function giftClock() {
+  return `<div class="gift-clock" data-gift-clock role="timer" aria-live="off" aria-label="Cronómetro: 24 horas, 0 minutos">
+    <div class="gift-clock-fx" aria-hidden="true">
+      <div class="gift-clock-speed"></div><div class="gift-clock-wave"></div>
+      <span class="gift-clock-sound">ドドド</span><span class="gift-clock-sound">ゴゴゴ</span><span class="gift-clock-sound">キラッ</span>
+      ${Array.from({length:6},(_,i)=>`<i class="gift-clock-petal" style="--i:${i}"></i>`).join('')}
+      <span class="gift-clock-spark">✦</span><span class="gift-clock-spark">✧</span><span class="gift-clock-spark">✦</span>
+    </div>
+    <div class="gift-clock-face" aria-hidden="true">
+      <span class="gift-clock-status">¡Quedan horas!</span>
+      <div class="gift-clock-digits">
+        ${['24','00','00'].map((value,i)=>`${i?'<b>:</b>':''}<span class="gift-clock-cell"><span class="gift-clock-roll">${value}</span></span>`).join('')}
+      </div>
+      <div class="gift-clock-meter"><div class="gift-clock-energy"></div></div>
+    </div>
+  </div>`;
+}
+
+function bindGiftClock(clock) {
+  const digits = [...clock.querySelectorAll('.gift-clock-roll')];
+  const status = clock.querySelector('.gift-clock-status');
+  const energy = clock.querySelector('.gift-clock-energy');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const running = new Map();
+  let deadline, timeout, previous, accessibleMinute;
+
+  function motion(element, keyframes, duration) {
+    running.get(element)?.stop();
+    const animation = animate(element, keyframes, {duration, ease:'easeOut'});
+    running.set(element, animation);
+  }
+
+  function tick() {
+    const now = Date.now();
+    const expired = now >= deadline;
+    if (expired) deadline = now + giftCycle * 1000;
+    const remaining = Math.min(giftCycle, Math.ceil((deadline - now) / 1000));
+    const progress = 1 - remaining / giftCycle;
+    const urgency = Math.min(1, Math.max(0, (60-remaining)/59));
+    const playful = !reduced.matches && !document.hidden;
+    clock.style.setProperty('--timer-hue', String(142 * (1-progress)**1.85));
+    clock.style.setProperty('--timer-intensity', progress);
+    clock.style.setProperty('--timer-urgency', urgency);
+    clock.style.setProperty('--energy', remaining / giftCycle);
+    status.textContent = remaining > 3600 ? '¡Quedan horas!' : remaining > 300 ? '¡Se acaba el tiempo!' : '¡Últimos minutos!';
+    if (remaining !== previous) {
+      const time = [Math.floor(remaining/3600), Math.floor(remaining/60)%60, remaining%60];
+      for (const [index, digit] of digits.entries()) {
+        const next = String(time[index]).padStart(2, '0');
+        if (digit.textContent === next) continue;
+        digit.textContent = next;
+        if (playful) {
+          const scale = index === 2 ? 1.04 + progress*.09 : 1;
+          motion(digit, {transform:[`translateY(48%) rotateX(-55deg) scale(${scale})`,`translateY(0) rotateX(0) scale(${scale})`,'translateY(0) rotateX(0) scale(1)'],opacity:[.4,1,1]}, .24);
+        }
+      }
+      const minute = Math.ceil(remaining/60);
+      if (minute !== accessibleMinute) {
+        accessibleMinute = minute;
+        clock.setAttribute('aria-label', `Cronómetro: ${Math.floor(minute/60)} horas, ${minute%60} minutos`);
+      }
+      if (playful && previous !== undefined && !expired) {
+        motion(energy,{opacity:[.72-progress*.22,1]},.22);
+        if (urgency > 0) {
+          const shake = (.4 + 3*urgency).toFixed(2);
+          motion(clock,{transform:[`translateX(${shake}px)`,`translateX(-${shake}px)`,'translateX(0)']},.22);
+        }
+      }
+      if (playful && expired) motion(clock,{transform:['scale(.97)','scale(1.045)','scale(1)'],opacity:[.75,1,1]},.52);
+      previous = remaining;
+    }
+    if (!document.hidden) timeout = setTimeout(tick, (deadline-now) % 1000 || 1000);
+  }
+
+  function pause() {
+    clearTimeout(timeout);
+    for (const animation of running.values()) animation.stop();
+    running.clear();
+  }
+
+  function start() {
+    pause();
+    deadline = Date.now() + giftCycle * 1000;
+    previous = undefined;
+    tick();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    clock.classList.toggle('gift-clock-paused', document.hidden);
+    if (document.hidden) pause();
+    else tick();
+  });
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) { pause(); tick(); }
+  });
+  addEventListener('pageshow', event => { if (event.persisted) start(); });
+  start();
 }
 
 const examples = [
