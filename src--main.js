@@ -4,6 +4,8 @@ import { animate } from 'motion';
 import { routes, getResult } from './routes.js';
 import { posts, highlights, profile, whatsapp } from './instagram.js';
 import { campaign, campaignIds, bindCampaign } from './campaign.js';
+import { socialHub, socialScreen, bindSocial } from './social.js';
+import { socialPosts } from './social-content.js';
 import './style.css';
 
 const root = document.querySelector('#app');
@@ -12,7 +14,7 @@ const path = location.pathname.split('/').filter(Boolean);
 const route = routes.find(item => item.id === path[0]);
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const instagram = profile;
-const header = `<header class="shell top"><a class="logo" href="/" ><img src="/kokoro/0.jpg" width="52" height="52" alt=""><span class="wordmark">KOKORO<small>STORE PERÚ</small></span></a><nav aria-label="Navegación principal"><a href="/#experiencias">Experiencias</a><a href="/#instagram">Instagram de la tienda</a><a href="/blog">Blog</a><a href="${whatsapp}">WhatsApp ↗</a></nav></header>`;
+const header = `<header class="shell top"><a class="logo" href="/" ><img src="/kokoro/0.jpg" width="52" height="52" alt=""><span class="wordmark">KOKORO<small>STORE PERÚ</small></span></a><nav aria-label="Navegación principal"><a href="/#experiencias">Experiencias</a><a href="/redes">Simulaciones redes sociales</a><a href="/#instagram">Instagram de la tienda</a><a href="/blog">Blog</a><a href="${whatsapp}">WhatsApp ↗</a></nav></header>`;
 const footer = `<footer class="shell foot"><div><strong>KOKORO STORE</strong><p>Figuras de acción y mangas.<br>Av. Arenales 1737, Lince · tiendas 217, 218, 219 y 508.</p></div><div><a href="${whatsapp}">WhatsApp 967 436 478 ↗</a> <a href="/privacidad">Privacidad</a> <a href="${instagram}">@kokorostore.peru ↗</a></div></footer>`;
 const campaignCards = {anime:['Tier list de anime','Ordena a tus protagonistas favoritos y comparte tu ranking.'],regalos:['Guía de regalos de manga','Elige un manga para regalar esta Navidad.'],setup:['Figuras originales','Aprende a revisar una figura antes de comprar.']};
 const experiences = [...routes, {id:'provincia', icon:'📦', title:'Compra desde provincia', summary:'Consulta por DM el stock y el envío a Cajamarca.', href:'https://ig.me/m/kokorostore.peru'}];
@@ -45,20 +47,24 @@ if (path.length===1 && route) content = campaignIds.includes(route.id) ? campaig
 if (path[0]==='blog' && path.length===1) content = blog();
 if (path[0]==='blog' && requestedArticle) content = article(requestedArticle);
 if (path[0]==='privacidad') content = staticPage('Privacidad','El formulario usa el correo para verificar la solicitud y entregar el recurso. El registro incluye la herramienta, el origen de la visita y las respuestas necesarias para preparar el recurso. Para consultas sobre tus datos, contacta a Kokoro Store por Instagram.');
-if(path[0]==='gracias-demo') content=thanksPage();
+if(path[0]==='gracias-demo'||path[0]==='recurso') content=thanksPage();
+const socialKey = path[0]==='redes' && path.length===2 && Object.hasOwn(socialPosts,path[1]) ? path[1] : null;
+if (path[0]==='redes' && path.length===1) content = socialHub();
 if(path[0]==='leads') content=leadsPage();
 if (path[0]==='gracias') {
   const preview = sessionStorage.getItem('kokoro-demo-mail');
-  content = staticPage('Revisa tu correo.','Guardamos tu solicitud. Abre el enlace de verificación para recibir tu recurso.',preview && /^\/api\/verify\?token=[a-f0-9]{64}$/.test(preview)?`<p class="demo">Modo local · correo guardado en la bandeja de pruebas.</p><p><a class="button" href="${preview}">Abrir correo de prueba →</a></p>`:'');
+  content = staticPage('Revisa tu correo.','Guardamos tu solicitud. Abre el enlace de verificación para recibir tu recurso.',preview && /^\/api\/verify\?token=[a-f0-9]{64}$/.test(preview)?`<p><a class="button" href="${preview}">Abrir enlace de verificación →</a></p>`:'');
 }
 if (route) document.title = (campaignCards[route.id]?.[0] ?? route.title)+' | '+baseTitle;
-root.innerHTML = header+`<main id="main" tabindex="-1">${content}</main>`+footer;
+if (path[0]==='redes') document.title = (socialKey ? socialPosts[socialKey].network : 'Redes sociales')+' | '+baseTitle;
+root.innerHTML = socialKey ? socialScreen(socialKey) : header+`<main id="main" tabindex="-1">${content}</main>`+footer;
+if (socialKey) bindSocial(socialKey);
 
 bindOffer();
 bindFeedback();
 if(path[0]==='leads') bindExport();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!reduced) animate(document.querySelector('main'),{opacity:[.65,1],y:[6,0]},{duration:.32});
+if (!reduced && !socialKey) animate(document.querySelector('main'),{opacity:[.65,1],y:[6,0]},{duration:.32});
 
 if (path.length===1 && campaignIds.includes(path[0])) bindCampaign(path[0]);
 

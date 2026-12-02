@@ -1,6 +1,7 @@
 import { mangaOffer, offerBanner } from './conversion.js';
 import { leadForm, bindLead } from './demo-leads.js';
 import { profile, whatsapp } from './instagram.js';
+import { campaignOrigin } from './social-content.js';
 
 const heroes = ['Luffy','Naruto','Goku','Tanjiro','Deku','Sailor Moon'];
 const portraits = ["https://cdn.mos.cms.futurecdn.net/ACkM79buBLki9KGze8YMUG.jpg","https://www.thedigitalfix.com/wp-content/sites/thedigitalfix/2023/03/naruto-uzumaki.jpg","https://media.primicias.ec/2024/03/17133924/shonenjapon.jpg","https://www.thedigitalfix.com/wp-content/sites/thedigitalfix/2023/06/will-tanjiro-become-a-hashira-demon-slayer.jpg","https://a.storyblok.com/f/178900/960x540/a9f498b672/ani-may-my-hero-academia.jpg/m/filters:quality(95)format(webp)","https://m.media-amazon.com/images/S/pv-target-images/3bf10275e3b98e5e0962fad9d5829ca42ed6a71e0ac3f95d730d93dc662ff504.jpg"];
@@ -43,6 +44,7 @@ function proof(id) {
   return `<section class="campaign-body shell campaign-evidence"><div class="evidence-grid"><article><h2>${title}</h2><p>${tip}</p>${id==='regalos'?'<p>Tiempo para Navidad</p><output data-countdown aria-label="Tiempo para Navidad"></output>':''}</article><article><h2>Experiencias de nuestros clientes</h2><p>Conoce las compras y publicaciones que la comunidad comparte con Kokoro Store.</p><a href="https://www.instagram.com/stories/highlights/17958820901509317/">Ver el destacado de clientes ↗</a></article></div><aside class="media-slot"><div><h3>${channel} de Kokoro</h3><a href="${profile}">Ver contenido en Instagram ↗</a></div></aside></section>`;
 }
 export function campaign(id) {
+  const origin = campaignOrigin();
   const [label,headline,summary,cta,anchor] = details[id];
   const [benefit,description,action,target]=offers[id];
   const content = id==='anime' ? ranking() : id==='regalos' ? giftGuide() : checklist();
@@ -51,7 +53,7 @@ export function campaign(id) {
     : id==='regalos'
       ? '<div class="gift-art"><img src="/kokoro/4.jpg" alt="La nobleza de las flores"><img src="/kokoro/6.jpg" alt="Somos quintillizas"></div>'
       : '<div class="scan-art" aria-hidden="true"><img src="https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product/image/product/20160913/5948/41309/large/0bf6e1356a190c181ca43ed6c2ce3ddd.jpg" alt=""><i></i><b>CAJA · PINTURA · BASE</b></div>';
-  return `<div class="campaign campaign-${id}">${id === 'regalos' ? offerBanner('#guia-regalos') : ''}<section class="campaign-hero shell"><div><a class="back" href="/#experiencias">← Experiencias</a><p class="campaign-label">${label}</p><h1>${headline}</h1><p class="campaign-summary">${summary}</p><p class="hero-benefit"><span aria-hidden="true">✦</span> ${benefit}</p><a class="button campaign-cta" href="#${anchor}">${cta} <span aria-hidden="true">↓</span></a><p class="campaign-proof"><a href="${profile}">Mira nuestras publicaciones y experiencias de clientes en Instagram ↗</a></p></div>${art}</section><section class="offer-strip"><div class="shell"><div><strong>${benefit}</strong><p>${description}</p></div><a class="button campaign-cta" href="${target}">${action} →</a></div></section>${content}${proof(id)}</div>`;
+  return `<div class="campaign campaign-${id}">${id === 'regalos' ? offerBanner('#guia-regalos') : ''}<section class="campaign-hero shell"><div><a class="back" href="/#experiencias">← Experiencias</a><p class="campaign-label">${label}</p>${origin ? `<p class="source-notice">Vienes desde ${origin.network}</p>` : ""}<h1>${headline}</h1><p class="campaign-summary">${summary}</p><p class="hero-benefit"><span aria-hidden="true">✦</span> ${benefit}</p><a class="button campaign-cta" href="#${anchor}">${cta} <span aria-hidden="true">↓</span></a><p class="campaign-proof"><a href="${profile}">Mira nuestras publicaciones y experiencias de clientes en Instagram ↗</a></p></div>${art}</section><section class="offer-strip"><div class="shell"><div><strong>${benefit}</strong><p>${description}</p></div><a class="button campaign-cta" href="${target}">${action} →</a></div></section>${content}${proof(id)}</div>`;
 }
 
 function ranking() {
@@ -126,7 +128,7 @@ export function bindCampaign(id) {
       const alias=data.get('alias').trim();
       if(!alias){status.textContent='Escribe un alias para continuar.';return;}
       const rows=['S','A','B','C'].map(rank=>rank+': '+(heroes.filter((_,i)=>data.get('hero-'+i)===rank).join(', ')||'—'));
-      try{localStorage.setItem('kokoro-tier-list',JSON.stringify(Object.fromEntries(data)));}catch{}
+      try{localStorage.setItem('kokoro-tier-list',JSON.stringify({...Object.fromEntries(data),origen:campaignOrigin()?.key || 'directo'}));}catch{}
       const rankingText='Tier list de '+alias+' · Kokoro Store\n'+rows.join('\n');
       if(navigator.share){
         try{await navigator.share({title:'Mi tier list de Kokoro',text:rankingText});status.textContent='Ranking compartido.';return;}

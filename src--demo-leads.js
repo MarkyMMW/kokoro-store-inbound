@@ -1,4 +1,5 @@
 import { feedbackPanel } from './conversion.js';
+import { campaignOrigin } from './social-content.js';
 const leadKey = 'kokoro-academic-leads-v1';
 const resources = {
   regalos: ['guia-mangas-kokoro.pdf', 'guía de regalos'],
@@ -37,7 +38,7 @@ export function bindLead(id) {
   function validate(showEmpty=false) {
     const value=email.value.trim();
     const valid=value.length<=254 && emailPattern.test(value);
-    const message=valid?'Correo válido.':value||showEmpty?'Escribe un correo válido, por ejemplo demo@ejemplo.com.':'';
+    const message=valid?'Correo válido.':value||showEmpty?'Escribe un correo electrónico válido.':'';
     error.textContent=message;
     error.dataset.valid=String(valid);
     email.setAttribute('aria-invalid',String(Boolean(message)&&!valid));
@@ -47,7 +48,7 @@ export function bindLead(id) {
   form.addEventListener('submit',event=>{
     event.preventDefault();
     if(!validate(true)){email.focus();return;}
-    const record={id:crypto.randomUUID(),email:email.value.trim().toLowerCase(),landing:'/'+id,date:new Date().toISOString(),status:'pendiente'};
+    const record={id:crypto.randomUUID(),email:email.value.trim().toLowerCase(),landing:'/'+id,origen:campaignOrigin()?.key || 'directo',date:new Date().toISOString(),status:'pendiente'};
     try {saveLeads([...readLeads(),record]);}
     catch {error.textContent='No pudimos guardar el registro en este navegador.';return;}
     flow.innerHTML=`<section class="flow-step"><span class="flow-icon" aria-hidden="true">✉</span><p class="flow-kicker">Paso 2 de 3</p><h3 tabindex="-1">Confirma tu correo</h3><p>Registro guardado para <strong>${escape(record.email)}</strong>. Confirma que escribiste el correo correcto para continuar.</p><button class="button campaign-cta" type="button">Confirmar correo y continuar</button><p role="status"></p></section>`;
@@ -59,7 +60,7 @@ export function bindLead(id) {
         saveLeads(leads.map(item=>item.id===record.id?{...item,status:'verificado',verifiedAt:new Date().toISOString()}:item));
         sessionStorage.setItem('kokoro-current-verification',record.id);
       } catch {flow.querySelector('[role=status]').textContent='No pudimos verificar el registro. Vuelve a iniciar el formulario.';return;}
-      location.assign('/gracias-demo');
+      location.assign('/recurso');
     });
   });
 }
@@ -73,7 +74,7 @@ export function thanksPage() {
 }
 export function leadsPage() {
   const rows=readLeads();
-  return `<section class="shell text-page"><h1>Registros de la demo</h1><p>Base local para la evaluación académica. Solo se muestran los registros de este navegador.</p>${rows.length?`<div class="leads-table"><table><caption>${rows.length} registros</caption><thead><tr><th scope="col">Correo</th><th scope="col">Landing</th><th scope="col">Fecha</th><th scope="col">Estado</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${escape(row.email)}</td><td>${escape(row.landing)}</td><td>${escape(new Date(row.date).toLocaleString('es-PE'))}</td><td>${escape(row.status)}</td></tr>`).join('')}</tbody></table></div><button class="button" id="export-leads">Exportar CSV</button>`:'<p>Aún no hay registros.</p>'}</section>`;
+  return `<section class="shell text-page"><h1>Registros de recursos</h1><p>Aquí puedes consultar los registros de este navegador.</p>${rows.length?`<div class="leads-table"><table><caption>${rows.length} registros</caption><thead><tr><th scope="col">Correo</th><th scope="col">Landing</th><th scope="col">Origen</th><th scope="col">Fecha</th><th scope="col">Estado</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${escape(row.email)}</td><td>${escape(row.landing)}</td><td>${escape(row.origen ?? "directo")}</td><td>${escape(new Date(row.date).toLocaleString('es-PE'))}</td><td>${escape(row.status)}</td></tr>`).join('')}</tbody></table></div><button class="button" id="export-leads">Exportar CSV</button>`:'<p>Aún no hay registros.</p>'}</section>`;
 }
 export function bindExport() {
   document.querySelector('#export-leads')?.addEventListener('click',()=>{
@@ -81,7 +82,7 @@ export function bindExport() {
       const text=String(value??'');
       return '"'+(/^[\s=+@-]/.test(text)?"'":"")+text.replaceAll('"','""')+'"';
     };
-    const lines=[['correo','landing','fecha','estado','verificado_en'],...readLeads().map(row=>[row.email,row.landing,row.date,row.status,row.verifiedAt])];
-    saveCsv('leads-kokoro-demo.csv','\ufeff'+lines.map(line=>line.map(cell).join(',')).join('\r\n'));
+    const lines=[['correo','landing','origen','fecha','estado','verificado_en'],...readLeads().map(row=>[row.email,row.landing,row.origen ?? "directo",row.date,row.status,row.verifiedAt])];
+    saveCsv('leads-kokoro.csv','\ufeff'+lines.map(line=>line.map(cell).join(',')).join('\r\n'));
   });
 }

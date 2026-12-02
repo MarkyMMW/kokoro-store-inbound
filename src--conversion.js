@@ -8,12 +8,12 @@ const reviewKey = 'kokoro-resource-feedback';
 const soles = amount => 'S/ ' + amount.toFixed(2);
 
 export function offerBanner(link) {
-  return `<section class="black-friday" aria-label="Oferta Black Friday"><div class="shell black-friday-inner"><div><strong data-offer-title>Precio especial por Black Friday</strong><p>Demostración de 24 horas · Precios y stock referenciales</p></div><time data-offer-clock role="timer" aria-label="Tiempo restante de la oferta">24:00:00</time><a class="button" href="${link}">Ver mangas en oferta</a></div></section>`;
+  return `<section class="black-friday" aria-label="Oferta Black Friday"><div class="shell black-friday-inner"><div><strong data-offer-title>Precio especial por Black Friday</strong><p>Precios y disponibilidad sujetos a confirmación</p></div><time data-offer-clock role="timer" aria-label="Tiempo restante de la oferta">24:00:00</time><a class="button" href="${link}">Ver mangas en oferta</a></div></section>`;
 }
 
 export function mangaOffer(id) {
-  const { regular, offer, stock } = demoPrices[id];
-  return `<p class="manga-price"><s aria-label="Precio regular ${soles(regular)}">${soles(regular)}</s> <strong data-manga-price data-regular="${soles(regular)}">${soles(offer)}</strong> <span data-manga-discount>Ahorras ${soles(regular - offer)}</span></p><p class="manga-stock">Últimas ${stock} unidades · stock de ejemplo</p>`;
+  const { regular, offer } = demoPrices[id];
+  return `<p class="manga-price"><s aria-label="Precio regular ${soles(regular)}">${soles(regular)}</s> <strong data-manga-price data-regular="${soles(regular)}">${soles(offer)}</strong> <span data-manga-discount>Ahorras ${soles(regular - offer)}</span></p><p class="manga-stock">Disponibilidad por confirmar</p>`;
 }
 
 export function bindOffer() {
@@ -30,7 +30,7 @@ export function bindOffer() {
     clock.textContent = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
       .map(value => String(value).padStart(2, '0')).join(':');
     if (remaining) return;
-    document.querySelector('[data-offer-title]').textContent = 'La promoción de ejemplo terminó';
+    document.querySelector('[data-offer-title]').textContent = 'La promoción terminó';
     clock.closest('section').querySelector('a').textContent = 'Ver mangas';
     for (const price of document.querySelectorAll('[data-manga-price]')) {
       price.textContent = price.dataset.regular;
@@ -66,7 +66,7 @@ export function feedbackPanel() {
       <p role="status"></p>
     </form>
     <ul class="feedback-list" data-user-feedback aria-label="Tus comentarios" hidden></ul>
-    <h3>Reseñas de ejemplo</h3>
+    <h3>Opiniones sobre la guía</h3>
     <ul class="feedback-list">${examples.map(([rating, comment]) => `<li><span class="review-stars" aria-label="${rating} de 5 estrellas" role="img">${stars(rating)}</span><p>${comment}</p></li>`).join('')}</ul>
   </section>`;
 }
