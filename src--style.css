@@ -199,7 +199,10 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--display);line-height:.94}h1{f
 .gift-grid .manga-price { display:flex; align-items:baseline; flex-wrap:wrap; gap:.4rem .65rem; margin-bottom:0; }
 .manga-price strong { font-size:1.5rem; }
 .manga-price span { background:#ddf6e7; color:#18492c; border-radius:.4rem; font-size:.85rem; padding:.15rem .45rem; }
-.gift-grid .manga-stock { margin:.55rem 0 .8rem; color:#9a253c; font-weight:750; font-size:.9rem; }
+.gift-grid .manga-stock { margin:.65rem 0 .95rem; font-size:.95rem; }
+.manga-stock span { display:inline-flex; align-items:center; gap:.35rem; border:1px solid #df8c9a; border-radius:999px; padding:.3rem .65rem; color:#a81737; background:#ffe8ec; font-weight:750; }
+.manga-stock span::before { content:""; width:.5rem; height:.5rem; border-radius:50%; background:currentColor; margin-inline-end:.1rem; }
+.manga-stock [data-stock="1"] { color:#fff; background:#ad1738; border-color:#ad1738; }
 .gift-grid article { position:relative; }
 .gift-grid article > img { display:block; }
 .gift-grid [data-manga-inquiry] { position:relative; transform-origin:left center; }
