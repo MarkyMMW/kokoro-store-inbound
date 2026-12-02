@@ -141,7 +141,8 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--display);line-height:.94}h1{f
 .gift-grid .manga-price { display:flex; align-items:baseline; flex-wrap:wrap; gap:.4rem .65rem; margin-bottom:0; }
 .manga-price strong { font-size:1.5rem; }
 .manga-price span { background:#ddf6e7; color:#18492c; border-radius:.4rem; font-size:.85rem; padding:.15rem .45rem; }
-.gift-grid .manga-stock { color:#ff8aa0; font-weight:750; }
+.gift-grid .manga-offer-end { margin:.55rem 0 .2rem; font-size:.85rem; font-weight:750; color:#71283a; }
+.gift-grid .manga-stock { color:#9a253c; font-weight:750; font-size:.9rem; }
 .feedback-panel { padding-block:2rem 4rem; }
 .feedback-form { max-width:42rem; display:grid; gap:.75rem; margin-block:1rem 2rem; }
 .feedback-form fieldset { margin:0; padding:0; border:0; }

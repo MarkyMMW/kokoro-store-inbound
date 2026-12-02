@@ -1,10 +1,12 @@
 import { animate } from 'motion';
 
-const demoPrices = {
+const mangaPrices = {
   '4': { regular: 89.90, offer: 74.90, stock: 2 },
   '6': { regular: 49.90, offer: 39.90, stock: 3 },
-  '3': { regular: 59.90, offer: 49.90, stock: 2 },
+  '3': { regular: 59.90, offer: 49.90, stock: 1 },
 };
+const mangaOfferEnd = Date.parse('2026-12-05T00:00:00-05:00');
+const mangaOfferUntil = '4 de diciembre, 11:59 p. m. (Perú)';
 const offerKey = 'kokoro-black-friday-demo-end';
 const reviewKey = 'kokoro-resource-feedback';
 const soles = amount => 'S/ ' + amount.toFixed(2);
@@ -15,14 +17,18 @@ export function offerBanner(link, { mangaClock = false } = {}) {
 }
 
 export function mangaOffer(id) {
-  const { regular, offer } = demoPrices[id];
-  return `<p class="manga-price"><s aria-label="Precio regular ${soles(regular)}">${soles(regular)}</s> <strong data-manga-price data-regular="${soles(regular)}">${soles(offer)}</strong> <span data-manga-discount>Ahorras ${soles(regular - offer)}</span></p><p class="manga-stock">Disponibilidad por confirmar</p>`;
+  const { regular, offer, stock } = mangaPrices[id];
+  const expired = Date.now() >= mangaOfferEnd;
+  return `<p class="manga-price" data-manga-offer ${expired ? 'hidden' : ''}><s aria-label="Precio regular ${soles(regular)}">${soles(regular)}</s> <strong aria-label="Precio con descuento ${soles(offer)}">${soles(offer)}</strong> <span>Ahorras ${soles(regular - offer)}</span></p>
+    <p class="manga-price" data-manga-regular ${expired ? '' : 'hidden'}><strong>${soles(regular)}</strong></p>
+    <p class="manga-offer-end" data-manga-offer ${expired ? 'hidden' : ''}>Oferta hasta el <time datetime="2026-12-04T23:59:59-05:00">${mangaOfferUntil}</time></p>
+    <p class="manga-stock">Stock referencial: queda${stock === 1 ? '' : 'n'} ${stock} ${stock === 1 ? 'unidad' : 'unidades'}. Confirma por WhatsApp.</p>`;
 }
 
 export function bindOffer() {
   const gift = document.querySelector('[data-gift-clock]');
   if (gift) {
-    showRegularPrices();
+    bindMangaOffers();
     bindGiftClock(gift);
     return;
   }
@@ -41,19 +47,30 @@ export function bindOffer() {
     if (remaining) return;
     document.querySelector('[data-offer-title]').textContent = 'La promoción terminó';
     clock.closest('section').querySelector('a').textContent = 'Ver mangas';
-    showRegularPrices();
     clearInterval(timer);
   }
   const timer = setInterval(tick, 1000);
   tick();
 }
 
-function showRegularPrices() {
-  for (const price of document.querySelectorAll('[data-manga-price]')) {
-    price.textContent = price.dataset.regular;
-    price.previousElementSibling.hidden = true;
-    price.nextElementSibling.hidden = true;
+function bindMangaOffers() {
+  let expiry;
+  function refresh() {
+    clearTimeout(expiry);
+    const msRemaining = mangaOfferEnd - Date.now();
+    if (msRemaining > 0) {
+      expiry = setTimeout(refresh, Math.min(msRemaining, 2_147_483_647));
+      return;
+    }
+    for (const element of document.querySelectorAll('[data-manga-offer]')) element.hidden = true;
+    for (const element of document.querySelectorAll('[data-manga-regular]')) element.hidden = false;
+    for (const link of document.querySelectorAll('[data-manga-inquiry]')) {
+      link.textContent = 'Consultar por WhatsApp ↗';
+    }
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  addEventListener('pageshow', refresh);
+  refresh();
 }
 
 const giftCycle = 24 * 60 * 60;
