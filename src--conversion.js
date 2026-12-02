@@ -10,10 +10,8 @@ const reviewKey = 'kokoro-resource-feedback';
 const soles = amount => 'S/ ' + amount.toFixed(2);
 
 export function offerBanner(link, { mangaClock = false } = {}) {
-  const title = mangaClock ? 'La promoción terminó' : 'Precio especial por Black Friday';
-  const clock = mangaClock ? giftClock() : '<time data-offer-clock role="timer" aria-label="Tiempo restante de la oferta">24:00:00</time>';
-  const cta = mangaClock ? 'Ver mangas' : 'Ver mangas en oferta';
-  return `<section class="black-friday" aria-label="Oferta Black Friday"><div class="shell black-friday-inner"><div><strong data-offer-title>${title}</strong><p>Precios y disponibilidad sujetos a confirmación</p></div>${clock}<a class="button" href="${link}">${cta}</a></div></section>`;
+  if (mangaClock) return giftBanner(link);
+  return `<section class="black-friday" aria-label="Oferta Black Friday"><div class="shell black-friday-inner"><div><strong data-offer-title>Precio especial por Black Friday</strong><p>Precios y disponibilidad sujetos a confirmación</p></div><time data-offer-clock role="timer" aria-label="Tiempo restante de la oferta">24:00:00</time><a class="button" href="${link}">Ver mangas en oferta</a></div></section>`;
 }
 
 export function mangaOffer(id) {
@@ -59,28 +57,38 @@ function showRegularPrices() {
 }
 
 const giftCycle = 24 * 60 * 60;
-function giftClock() {
-  return `<div class="gift-clock" data-gift-clock role="timer" aria-live="off" aria-label="Cronómetro: 24 horas, 0 minutos">
+function giftBanner(link) {
+  return `<section class="gift-banner" aria-label="Cuenta regresiva de la guía de regalos">
     <div class="gift-clock-fx" aria-hidden="true">
       <div class="gift-clock-speed"></div><div class="gift-clock-wave"></div>
       <span class="gift-clock-sound">ドドド</span><span class="gift-clock-sound">ゴゴゴ</span><span class="gift-clock-sound">キラッ</span>
       ${Array.from({length:6},(_,i)=>`<i class="gift-clock-petal" style="--i:${i}"></i>`).join('')}
       <span class="gift-clock-spark">✦</span><span class="gift-clock-spark">✧</span><span class="gift-clock-spark">✦</span>
     </div>
-    <div class="gift-clock-face" aria-hidden="true">
-      <span class="gift-clock-status">¡Quedan horas!</span>
-      <div class="gift-clock-digits">
-        ${['24','00','00'].map((value,i)=>`${i?'<b>:</b>':''}<span class="gift-clock-cell"><span class="gift-clock-roll">${value}</span></span>`).join('')}
+    <div class="shell gift-banner-inner">
+      <div class="gift-banner-copy">
+        <strong>Tu próximo regalo <span>empieza aquí</span></strong>
+        <p>Precios y disponibilidad sujetos a confirmación</p>
       </div>
-      <div class="gift-clock-meter"><div class="gift-clock-energy"></div></div>
+      <div class="gift-clock" data-gift-clock role="timer" aria-live="off" aria-label="Cronómetro: 24 horas, 0 minutos">
+        <div class="gift-clock-face" aria-hidden="true">
+          <span class="gift-clock-status">¡Quedan horas!</span>
+          <div class="gift-clock-digits">
+            ${['24','00','00'].map((value,i)=>`${i?'<b>:</b>':''}<span class="gift-clock-cell"><span class="gift-clock-roll">${value}</span></span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <a class="button gift-banner-cta" href="${link}">Ver mangas <span aria-hidden="true">↘</span></a>
+      <div class="gift-clock-meter" aria-hidden="true"><div class="gift-clock-energy"></div></div>
     </div>
-  </div>`;
+  </section>`;
 }
 
 function bindGiftClock(clock) {
+  const banner = clock.closest('.gift-banner');
   const digits = [...clock.querySelectorAll('.gift-clock-roll')];
   const status = clock.querySelector('.gift-clock-status');
-  const energy = clock.querySelector('.gift-clock-energy');
+  const energy = banner.querySelector('.gift-clock-energy');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const running = new Map();
   let deadline, timeout, previous, accessibleMinute;
@@ -99,10 +107,10 @@ function bindGiftClock(clock) {
     const progress = 1 - remaining / giftCycle;
     const urgency = Math.min(1, Math.max(0, (60-remaining)/59));
     const playful = !reduced.matches && !document.hidden;
-    clock.style.setProperty('--timer-hue', String(142 * (1-progress)**1.85));
-    clock.style.setProperty('--timer-intensity', progress);
-    clock.style.setProperty('--timer-urgency', urgency);
-    clock.style.setProperty('--energy', remaining / giftCycle);
+    banner.style.setProperty('--timer-hue', String(142 * (1-progress)**1.85));
+    banner.style.setProperty('--timer-intensity', progress);
+    banner.style.setProperty('--timer-urgency', urgency);
+    banner.style.setProperty('--energy', remaining / giftCycle);
     status.textContent = remaining > 3600 ? '¡Quedan horas!' : remaining > 300 ? '¡Se acaba el tiempo!' : '¡Últimos minutos!';
     if (remaining !== previous) {
       const time = [Math.floor(remaining/3600), Math.floor(remaining/60)%60, remaining%60];
@@ -147,7 +155,7 @@ function bindGiftClock(clock) {
   }
 
   document.addEventListener('visibilitychange', () => {
-    clock.classList.toggle('gift-clock-paused', document.hidden);
+    banner.classList.toggle('gift-clock-paused', document.hidden);
     if (document.hidden) pause();
     else tick();
   });
