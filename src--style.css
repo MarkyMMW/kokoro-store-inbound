@@ -19,7 +19,7 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--display);line-height:.94}h1{f
 .campaign-setup{--accent:#126367;--paper:#e7f2ee;--dark:#102b34}
 .campaign-hero{min-height:540px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(25px,5vw,80px);padding:50px 0}
 .campaign-label{font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);margin:18px 0 8px}
-.campaign h1{font-size:clamp(2.6rem,6vw,5.5rem);line-height:.98;margin:0 0 18px;letter-spacing:-.05em}
+.campaign h1{font-size:clamp(2.6rem,6vw,5.5rem);line-height:1.02;margin:0 0 18px;letter-spacing:.012em;word-spacing:.04em}
 .campaign-summary{max-width:43ch;font-size:1.14rem}
 .campaign .campaign-cta{display:inline-flex;align-items:center;gap:.45rem;background:var(--accent);color:white;border:0;font-size:1.05rem;font-weight:800;text-decoration:none;padding:1rem 1.35rem;border-radius:.65rem;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .campaign .campaign-cta:hover{transform:translateY(-3px);box-shadow:0 8px 18px #17253235}
