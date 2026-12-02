@@ -1,12 +1,11 @@
 import { animate } from 'motion';
 
 const mangaPrices = {
-  '4': { regular: 89.90, offer: 74.90, stock: 2 },
-  '6': { regular: 49.90, offer: 39.90, stock: 3 },
-  '3': { regular: 59.90, offer: 49.90, stock: 1 },
+  '4': { regular: 89.90, offer: 74.90 },
+  '6': { regular: 49.90, offer: 39.90 },
+  '3': { regular: 59.90, offer: 49.90 },
 };
 const mangaOfferEnd = Date.parse('2026-12-05T00:00:00-05:00');
-const mangaOfferUntil = '4 de diciembre, 11:59 p. m. (Perú)';
 const offerKey = 'kokoro-black-friday-demo-end';
 const reviewKey = 'kokoro-resource-feedback';
 const soles = amount => 'S/ ' + amount.toFixed(2);
@@ -17,12 +16,11 @@ export function offerBanner(link, { mangaClock = false } = {}) {
 }
 
 export function mangaOffer(id) {
-  const { regular, offer, stock } = mangaPrices[id];
+  const { regular, offer } = mangaPrices[id];
   const expired = Date.now() >= mangaOfferEnd;
   return `<p class="manga-price" data-manga-offer ${expired ? 'hidden' : ''}><s aria-label="Precio regular ${soles(regular)}">${soles(regular)}</s> <strong aria-label="Precio con descuento ${soles(offer)}">${soles(offer)}</strong> <span>Ahorras ${soles(regular - offer)}</span></p>
     <p class="manga-price" data-manga-regular ${expired ? '' : 'hidden'}><strong>${soles(regular)}</strong></p>
-    <p class="manga-offer-end" data-manga-offer ${expired ? 'hidden' : ''}>Oferta hasta el <time datetime="2026-12-04T23:59:59-05:00">${mangaOfferUntil}</time></p>
-    <p class="manga-stock">Stock referencial: queda${stock === 1 ? '' : 'n'} ${stock} ${stock === 1 ? 'unidad' : 'unidades'}. Confirma por WhatsApp.</p>`;
+    <p class="manga-stock">Stock: por confirmar</p>`;
 }
 
 export function bindOffer() {
