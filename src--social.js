@@ -109,7 +109,7 @@ export function bindSocial(key) {
   const progress=screen.querySelector('[data-progress]');
   const time=screen.querySelector('[data-time]');
   const rates=[.75,1,1.25,1.5,2];
-  let playing=false, elapsed=0, speed=1, muted=false, captions=false, mounted=false, touchStart;
+  let playing=false, elapsed=0, speed=1, volume=1, muted=false, captions=false, mounted=false, touchStart;
   const duration=()=>mounted&&Number.isFinite(video.duration)?video.duration:post.duration;
   const renderPlayer=()=>{
     if (!progress) return;
@@ -270,10 +270,15 @@ export function bindSocial(key) {
       case 'restart': seek(0);return;
       case 'advance': seek(0);play(false);message('Has llegado al final de las publicaciones.');return;
       case 'speed': speed=rates[(rates.indexOf(speed)+1)%rates.length];if(video)video.playbackRate=speed;renderPlayer();return;
-      case 'mute': muted=!muted;if(video)video.muted=muted;renderPlayer();return;
+      case 'mute':
+        muted=!muted;
+        if(!muted&&volume===0)volume=1;
+        if(video){video.muted=muted;video.volume=volume;}
+        renderPlayer();return;
       case 'captions': captions=!captions;if(video)for(const track of video.textTracks)track.mode=captions?'showing':'disabled';message(captions?'Subtítulos activados':'Subtítulos desactivados');renderPlayer();return;
       case 'menu':
-        panel('Opciones de la publicación',`<div class="social-reactions"><button data-social="share">Compartir enlace</button><button data-social="save">${state.save?'Quitar de guardados':'Guardar publicación'}</button><button data-social="follow">${state.follow?'Dejar de seguir':'Seguir a Kokoro'}</button></div>`);return;
+        panel('Opciones de la publicación',`<div class="social-reactions"><button data-social="share">Compartir enlace</button><button data-social="save">${state.save?'Quitar de guardados':'Guardar publicación'}</button><button data-social="follow">${state.follow?'Dejar de seguir':'Seguir a Kokoro'}</button></div>${video?`<label>Volumen<input data-volume type="range" min="0" max="100" value="${muted?0:Math.round(volume*100)}"></label>`:''}`);
+        return;
       case 'follow-person':
         state.following=state.following.includes(index)?state.following.filter(value=>value!==index):[...state.following,index];
         break;
@@ -293,6 +298,14 @@ export function bindSocial(key) {
       if(dialog.open)dialog.close();
       message(op==='save'?(state.save?'Publicación guardada':'Publicación eliminada de guardados'):(state.follow?'Ahora sigues a Kokoro':'Dejaste de seguir a Kokoro'));
     }
+  });
+  dialog.addEventListener('input',event=>{
+    if (!event.target.matches('[data-volume]')) return;
+    volume=Number(event.target.value)/100;
+    muted=volume===0;
+    video.volume=volume;
+    video.muted=muted;
+    renderPlayer();
   });
   screen.addEventListener('submit',event=>{
     if(event.target.matches('[data-search]')){
