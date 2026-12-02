@@ -11,6 +11,16 @@
   status = 503
 
 [[redirects]]
+  from = "/provincia"
+  to = "https://ig.me/m/kokorostore.peru"
+  status = 302
+
+[[redirects]]
+  from = "/blog/provincia"
+  to = "https://ig.me/m/kokorostore.peru"
+  status = 302
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
