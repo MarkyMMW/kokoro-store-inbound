@@ -5,6 +5,7 @@ Object.assign(files, {
   'src--social.js': 'src/social.js',
   'src--social.css': 'src/social.css',
   'src--social-content.js': 'src/social-content.js',
+  'src--ranking-pdf.js': 'src/ranking-pdf.js',
 });
 for (const source of readdirSync('.')) {
   const asset = /^src--redes-media--([\w-]+\.(?:mp4|webm|webp|png|jpe?g))$/i.exec(source);

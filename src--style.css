@@ -51,6 +51,43 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--display);line-height:.94}h1{f
 .comparison-image{display:block;width:100%;height:245px;object-fit:contain;background:#f8f8f4;border-radius:.5rem;margin-bottom:1rem}
 .campaign-evidence{padding-top:0}.evidence-grid,.detail-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.evidence-grid article{background:#fff;border:1px solid #24151e30;border-radius:1rem;padding:1rem}.evidence-grid blockquote{margin:.75rem 0;padding-left:.8rem;border-left:3px solid var(--accent)}.demo-timer{font:inherit;color:var(--accent);background:transparent;border:1px solid currentColor;border-radius:.35rem;padding:.35rem .55rem;cursor:pointer}.evidence-grid output{font-weight:850;margin-left:.55rem;font-variant-numeric:tabular-nums}.academic-note{font-size:.85rem;color:#4b4352}.flow-step,.campaign-reveal{animation:campaign-enter .42s ease both}.flow-step:focus-within{border-color:var(--accent)}.campaign-status[data-valid=true]{color:#145b37}.campaign-status[data-valid=false]{color:#a00e2c}input[aria-invalid=true]{outline:2px solid #a00e2c}.gift-filter,.compare-control{display:grid;gap:.45rem;max-width:26rem;font-weight:750}.compare-grid{grid-template-columns:minmax(0,var(--split,50%)) minmax(0,1fr)}.detail-photos figure{margin:0;background:#fff;border-radius:.7rem;padding:.6rem}.detail-photos img{width:100%;height:185px;object-fit:contain}.leads-table{overflow:auto;margin-bottom:1rem}.leads-table th,.leads-table td{padding:.6rem;text-align:left;border-bottom:1px solid #aaa}.rank-card[data-rank=S]{background:#ffccd8}.rank-card[data-rank=A]{background:#ffe5b8}.rank-card[data-rank=B]{background:#c2efdc}.rank-card[data-rank=C]{background:#d3e4ff}[hidden]{display:none!important}@media(max-width:520px){.evidence-grid,.compare-grid{grid-template-columns:1fr}.compare-control{display:none}}@media(prefers-reduced-motion:reduce){.flow-step,.campaign-reveal{animation:none}}
 .rank-card img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;display:block;border-radius:.45rem;background:#d8c7f5}
+/* Anime ranking feedback and the result page. */
+.rank-progress { display:grid; gap:.4rem; max-width:30rem; margin:1rem 0; color:#442268; font-size:.9rem; font-weight:800; }
+.rank-progress progress { width:100%; height:.75rem; accent-color:#6136bb; }
+.rank-actions>label { display:grid; max-width:25rem; gap:.4rem; margin:1rem 0; font-weight:700; }
+.rank-actions .campaign-cta { gap:.55rem; }
+.campaign-anime .rank-grid .rank-card { min-width:0; position:relative; }
+.rank-card[data-rank]:not([data-rank=""]) { border-color:#6d47a2; }
+.rank-card:focus-within { outline:2px solid #7646c1; outline-offset:2px; }
+.rank-thanks .flow-icon { background:#dfd1ff; color:#4a2990; }
+.rank-result { display:grid; gap:.55rem; margin:1.5rem 0; }
+.rank-result-row { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:.75rem; align-items:center; border-radius:.65rem; background:white; border:1px solid #43266b30; padding:.7rem; }
+.rank-result-row strong { display:block; padding:.45rem .6rem; border-radius:.35rem; color:#211438; background:#ffc0d3; }
+.rank-result-row[data-rank=A] strong { background:#ffdd9b; }
+.rank-result-row[data-rank=B] strong { background:#bef0d9; }
+.rank-result-row[data-rank=C] strong { background:#c4d8ff; }
+.rank-thanks [data-rank-alias] { overflow-wrap:anywhere; }
+.rank-thanks [data-rank-pdf-status]:empty { display:none; }
+@media(max-width:410px) { .rank-result-row { grid-template-columns:5.4rem minmax(0,1fr); gap:.55rem; } .rank-card { padding:.75rem; } }
+@media(prefers-reduced-motion:no-preference) {
+  .campaign-anime .campaign-hero h1 { animation:rank-slide .55s .1s ease both; }
+  .campaign-anime .hero-benefit { animation:rank-slide .55s .23s ease both; }
+  .campaign-anime .rank-art span { animation:rank-slide .48s ease both; }
+  .campaign-anime .rank-art span:nth-child(2) { animation-delay:.1s; }
+  .campaign-anime .rank-art span:nth-child(3) { animation-delay:.2s; }
+  .campaign-anime .rank-art span:nth-child(4) { animation-delay:.3s; }
+  .rank-card { transition:background-color .25s ease, border-color .25s ease; }
+  .rank-card.campaign-reveal:nth-child(3n+2) { animation-delay:.06s; }
+  .rank-card.campaign-reveal:nth-child(3n) { animation-delay:.12s; }
+  .rank-actions.campaign-reveal .campaign-cta,.rank-thanks .rank-export { animation:rank-beat 1.7s .28s ease-in-out 2; }
+  .rank-success-icon { animation:rank-slide .48s .1s ease both,rank-beat .85s .58s ease; }
+  .rank-result-row { animation:rank-slide .42s ease both; }
+  .rank-result-row:nth-child(2) { animation-delay:.08s; }
+  .rank-result-row:nth-child(3) { animation-delay:.16s; }
+  .rank-result-row:nth-child(4) { animation-delay:.24s; }
+}
+@keyframes rank-slide { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes rank-beat { 0%,65%,100% { transform:scale(1); } 30% { transform:scale(1.045); } }
 .campaign-anime .campaign-hero{color:#fbf5ff;background:radial-gradient(ellipse at 90% 15%,#4a1d79,#17102e 70%);box-shadow:0 0 0 100vmax #17102e;clip-path:inset(0 -100vmax)}
 .campaign-anime .campaign-hero .campaign-label{color:#ecc1ff}
 .hero-benefit{display:inline-flex;gap:.4rem;align-items:center;background:#fff;color:var(--accent);padding:.45rem .75rem;border-radius:.35rem;font-weight:850;margin:0 0 1rem}

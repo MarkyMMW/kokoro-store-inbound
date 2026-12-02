@@ -3,7 +3,7 @@ import { thanksPage, leadsPage, bindExport } from './demo-leads.js';
 import { animate } from 'motion';
 import { routes, getResult } from './routes.js';
 import { posts, highlights, profile, whatsapp } from './instagram.js';
-import { campaign, campaignIds, bindCampaign } from './campaign.js';
+import { campaign, campaignIds, bindCampaign, rankingThanks, bindRankingThanks } from './campaign.js';
 import { socialHub, socialScreen, bindSocial } from './social.js';
 import { socialPosts } from './social-content.js';
 import './style.css';
@@ -48,6 +48,11 @@ if (path[0]==='blog' && path.length===1) content = blog();
 if (path[0]==='blog' && requestedArticle) content = article(requestedArticle);
 if (path[0]==='privacidad') content = staticPage('Privacidad','El formulario usa el correo para verificar la solicitud y entregar el recurso. El registro incluye la herramienta, el origen de la visita y las respuestas necesarias para preparar el recurso. Para consultas sobre tus datos, contacta a Kokoro Store por Instagram.');
 if(path[0]==='gracias-demo'||path[0]==='recurso') content=thanksPage();
+const rankingDone = path.length===1 && path[0]==='gracias-ranking';
+if (rankingDone) {
+  content = rankingThanks();
+  document.title = 'Tu tier list | '+baseTitle;
+}
 const socialKey = path[0]==='redes' && path.length===2 && Object.hasOwn(socialPosts,path[1]) ? path[1] : null;
 if (path[0]==='redes' && path.length===1) content = socialHub();
 if(path[0]==='leads') content=leadsPage();
@@ -62,6 +67,7 @@ if (socialKey) bindSocial(socialKey);
 
 bindOffer();
 bindFeedback();
+if (rankingDone) bindRankingThanks();
 if(path[0]==='leads') bindExport();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!reduced && !socialKey) animate(document.querySelector('main'),{opacity:[.65,1],y:[6,0]},{duration:.32});
