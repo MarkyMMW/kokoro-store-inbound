@@ -10,6 +10,17 @@
 @media(max-width:1000px){.insta-columns{grid-template-columns:minmax(0,540px)}.social-right,.fb-right{display:none}.fb-columns{grid-template-columns:minmax(125px,200px) minmax(0,640px);justify-content:center}.fb-header .social-brand span{display:none}.tt-rail{width:165px}.tt-main{margin-left:165px}.social-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.social-choices{gap:8px}.social-choice{padding:12px;min-height:190px}.social-choice strong{font-size:1.35rem}.social-back{right:8px;top:7px}.insta-columns{margin-left:0;padding:10px 12px 72px}.insta-rail{inset:auto 0 0;width:auto;height:56px;display:flex;justify-content:center;border-top:1px solid var(--line);padding:5px 4px;overflow:visible}.insta-rail .social-brand{display:none}.insta-rail>div:nth-child(2){display:flex;gap:clamp(0px,1vw,7px)}.social-stories{max-width:calc(100% - 42px)}.insta-main .social-post{margin-top:3px}.fb-header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px;padding:4px 54px 4px 8px}.fb-header nav:first-of-type{grid-column:1/-1;justify-content:space-around}.fb-header nav:last-of-type,.fb-left{display:none}.fb-header .social-search{width:auto}.fb-columns{display:block;padding:9px 7px 28px}.story-tiles{max-width:none}.reel-post .social-media{max-width:288px}.tt-rail{position:absolute;inset:6px auto auto 9px;display:block;width:auto;max-width:76%;border:0;padding:5px 8px;background:#15151de0;border-radius:9px}.tt-rail nav,.tt-rail .social-search{display:none}.tt-main{margin:0;padding:0}.tt-post{min-height:100dvh;border-radius:0}.tt-copy{margin-left:5px;margin-top:70px;padding:8px}.tt-actions{right:3px;bottom:65px}.social-auto{font-size:0}.social-auto input{margin:0}.social-player-row{gap:2px}.social-player{padding-inline:5px}.social-player .social-icon{min-width:29px}.social-brand{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){.social-screen *,.social-hub *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.social-media.square{aspect-ratio:1;touch-action:pan-y}
+.social-media video:fullscreen{object-fit:contain;background:#000}
+.fb-post .social-media.square{border-radius:0}
+.tt-post:has(.has-video) .tt-copy{max-width:32%;min-width:165px}
+@media(max-width:760px){
+  .tt-post:has(.has-video){grid-template-rows:auto auto auto}
+  .tt-post .social-media.has-video{position:relative;inset:auto;transform:none;justify-self:center;height:auto;width:min(calc(100% - 70px),420px);margin:44px 50px 0 0}
+  .tt-post:has(.has-video) .tt-copy{width:calc(100% - 67px);max-width:none;min-width:0;margin:8px 58px 0 8px}
+  .tt-post:has(.has-video) .tt-actions{bottom:clamp(84px,17vh,148px)}
+}
+@media(max-width:370px){.social-player-row{flex-wrap:wrap}}
 /* Keep host branding clear of the bottom media and navigation controls. */
 body:has(#nl-badge-frame) .tt-post{min-height:calc(100dvh - 78px)}
 body:has(#nl-badge-frame) :is(.insta-columns,.fb-columns){padding-bottom:80px}

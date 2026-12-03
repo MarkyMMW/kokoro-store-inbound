@@ -34,9 +34,9 @@ export const socialPosts = {
     whatsapp: provinceWhatsApp,
     tags: '#Cajamarca #MangaPerú #KokoroStore', counts: [234, 13, 46, 22],
     slides: [
-      ['Verifica nombre y edición', '/redes-media/cajamarca-1.webp'],
-      ['Consulta precio y stock', '/redes-media/cajamarca-2.webp'],
-      ['Considera el costo de envío', '/redes-media/cajamarca-3.webp'],
+      ['Tres consejos antes de comprar', '/redes-media/cajamarca-1.webp'],
+      ['Revisa nombre, edición, precio y stock', '/redes-media/cajamarca-2.webp'],
+      ['Calcula el precio final con envío', '/redes-media/cajamarca-3.webp'],
       ['Revisa próximos lanzamientos', '/redes-media/cajamarca-4.webp'],
       ['Contáctanos por WhatsApp', '/redes-media/cajamarca-5.webp'],
     ],

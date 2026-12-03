@@ -11,6 +11,7 @@ const icons = {
   left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',up:'m5 15 7-7 7 7',down:'m5 9 7 7 7-7',
   close:'m6 6 12 12M18 6 6 18',play:'m8 4 12 8-12 8z',pause:'M9 5v14m6-14v14',sound:'M3 9h4l5-4v14l-5-4H3z M16 8c3 2 3 6 0 8m2-11c5 4 5 10 0 14',
   mute:'M3 9h4l5-4v14l-5-4H3z m13 0 5 6m0-6-5 6', captions:'M3 5h18v14H3z M10 9H7v6h3m7-6h-3v6h3',
+  fullscreen:'M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4',
   globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18',
   plus:'M12 4v16M4 12h16', check:'m5 12 4 4 10-10', like:'M8 10l4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2l-2 8H8z M3 10h5v10H3z',
   bag:'M4 8h16l1 12H3z M8 8a4 4 0 0 1 8 0', game:'M6 8h12l3 8-3 2-4-3h-4l-4 3-3-2z M8 10v4m-2-2h4m7 0h.01',
@@ -40,7 +41,7 @@ const rightInsta = () => `<aside class="social-right">${person('estante.crepuscu
 const identity = post => `<div class="social-identity">${avatar('K')}<div><strong>${post.account}</strong><span class="social-verified" aria-label="Cuenta verificada">${icon('check')}</span><small>${post.layout==='facebook'?'<span>1 h ·</span>'+icon('globe'):' · 1 h'}</small></div><div class="social-head-controls">${button('menu','more','Opciones de la publicación')}${post.layout==='facebook'?button('dismiss','close','Ocultar publicación'):''}</div></div>`;
 const follow = () => '<button type="button" class="social-follow" data-social="follow" aria-pressed="false">Seguir</button>';
 const media = (post, ratio) => `<div class="social-media ${ratio}" data-media>${icon(post.slides?'image':'video')}${post.slides?'':'<video playsinline preload="none" hidden></video>'}${post.slides?'<button data-social="previous" class="social-slide-nav previous" aria-label="Lámina anterior">'+icon('left')+'</button><button data-social="next" class="social-slide-nav next" aria-label="Siguiente lámina">'+icon('right')+'</button>':''}</div>`;
-const player = () => `<div class="social-player"><input type="range" min="0" max="100" step=".1" value="0" data-progress aria-label="Progreso del video"><div class="social-player-row">${button('play','play','Reproducir')}<span data-time></span><span class="social-spacer"></span><label class="social-auto"><input type="checkbox" data-auto> Pasar automáticamente</label><button type="button" data-social="speed" aria-label="Velocidad de reproducción">1.0x</button>${button('captions','captions','Subtítulos','aria-pressed="false"')}${button('mute','sound','Silenciar','aria-pressed="false"')}${button('menu','more','Más opciones')}</div></div>`;
+const player = () => `<div class="social-player"><input type="range" min="0" max="100" step=".1" value="0" data-progress aria-label="Progreso del video"><div class="social-player-row">${button('play','play','Reproducir')}<span data-time></span><span class="social-spacer"></span><label class="social-auto"><input type="checkbox" data-auto> Pasar automáticamente</label><button type="button" data-social="speed" aria-label="Velocidad de reproducción">1.0x</button>${button('captions','captions','Subtítulos','aria-pressed="false"')}${button('mute','sound','Silenciar','aria-pressed="false"')}${button('fullscreen','fullscreen','Pantalla completa','hidden')}${button('menu','more','Más opciones')}</div></div>`;
 const action = (key, symbol, name, count='') => `<button type="button" class="social-action" data-social="${key}" aria-label="${name}" ${['like','save','react'].includes(key)?'aria-pressed="false"':''}>${icon(symbol)}${count===false?'':`<span data-count="${key}">${count}</span>`}</button>`;
 const actions = (post, style='') => {
   const fb = post.layout==='facebook';
@@ -54,11 +55,11 @@ const caption = post => `<div class="social-caption"><h1>${post.title}</h1><p cl
 
 function instagram(post) {
   const reel=post.layout==='reel';
-  return `<nav class="social-rail insta-rail" aria-label="Instagram"><div class="social-brand">${icon('camera')}<span>Instagram</span></div><div>${navItems(nav.insta)}</div></nav><div class="insta-columns"><main id="main" class="insta-main">${storyRow(false)}<article class="social-post ${reel?'reel-post':''}">${identity(post)}<div class="reel-stage">${media(post,reel?'vertical':'portrait')}${reel?actions(post,'vertical-actions'):''}</div>${reel?player():`<div class="social-dots" aria-label="Láminas">${post.slides.map(([title],i)=>`<button type="button" data-social="slide" data-index="${i}" aria-label="${i+1}: ${title}"></button>`).join('')}</div>${actions(post,'inline')}<p class="social-slide-caption" data-slide-caption></p>`} ${reel?`<details class="social-more"><summary>Descripción · más</summary><p>${post.tags}</p></details><div class="social-caption"><h1>${post.title}</h1>${call(post)}</div>`:caption(post)}</article></main>${rightInsta()}</div>`;
+  return `<nav class="social-rail insta-rail" aria-label="Instagram"><div class="social-brand">${icon('camera')}<span>Instagram</span></div><div>${navItems(nav.insta)}</div></nav><div class="insta-columns"><main id="main" class="insta-main">${storyRow(false)}<article class="social-post ${reel?'reel-post':''}">${identity(post)}<div class="reel-stage">${media(post,reel?'vertical':'square')}${reel?actions(post,'vertical-actions'):''}</div>${reel?player():`<div class="social-dots" aria-label="Láminas">${post.slides.map(([title],i)=>`<button type="button" data-social="slide" data-index="${i}" aria-label="${i+1}: ${title}"></button>`).join('')}</div>${actions(post,'inline')}<p class="social-slide-caption" data-slide-caption></p>`} ${reel?`<details class="social-more"><summary>Descripción · más</summary><p>${post.tags}</p></details><div class="social-caption"><h1>${post.title}</h1>${call(post)}</div>`:caption(post)}</article></main>${rightInsta()}</div>`;
 }
 
 function facebook(post) {
-  return `<header class="fb-header"><div class="social-brand">${icon('globe')}<span>Facebook</span></div>${search('Buscar en Facebook')}<nav aria-label="Principal">${navItems(nav.facebook)}</nav><nav aria-label="Cuenta">${navItems([['menu','Menú'],['send','Mensajes'],['bell','Notificaciones'],['user','Perfil']])}</nav></header><div class="fb-columns"><aside class="fb-left"><nav aria-label="Accesos de Facebook">${navItems([['user','Amigos'],['clock','Recuerdos'],['save','Guardado'],['user','Grupos'],['video','Reels'],['bag','Marketplace'],['down','Ver más']],true)}</nav><h2>Tus accesos directos</h2><nav aria-label="Tus accesos directos">${navItems([['globe','Club de lectura gráfica'],['bag','Colecciones del Norte']],true)}</nav></aside><main id="main" class="fb-main">${storyRow(true)}<article class="social-post fb-post">${identity(post)}${caption(post)}${media(post,'landscape')}${player()}${actions(post,'inline')}</article><button type="button" class="social-cta social-restore" data-social="restore" hidden>Volver a ver la publicación</button></main><aside class="fb-right"><h2>Cumpleaños</h2><p><span aria-hidden="true">🎁</span> Hoy cumple años <strong>Bruma Lunar</strong>.</p></aside></div>`;
+  return `<header class="fb-header"><div class="social-brand">${icon('globe')}<span>Facebook</span></div>${search('Buscar en Facebook')}<nav aria-label="Principal">${navItems(nav.facebook)}</nav><nav aria-label="Cuenta">${navItems([['menu','Menú'],['send','Mensajes'],['bell','Notificaciones'],['user','Perfil']])}</nav></header><div class="fb-columns"><aside class="fb-left"><nav aria-label="Accesos de Facebook">${navItems([['user','Amigos'],['clock','Recuerdos'],['save','Guardado'],['user','Grupos'],['video','Reels'],['bag','Marketplace'],['down','Ver más']],true)}</nav><h2>Tus accesos directos</h2><nav aria-label="Tus accesos directos">${navItems([['globe','Club de lectura gráfica'],['bag','Colecciones del Norte']],true)}</nav></aside><main id="main" class="fb-main">${storyRow(true)}<article class="social-post fb-post">${identity(post)}${caption(post)}${media(post,'square')}${player()}${actions(post,'inline')}</article><button type="button" class="social-cta social-restore" data-social="restore" hidden>Volver a ver la publicación</button></main><aside class="fb-right"><h2>Cumpleaños</h2><p><span aria-hidden="true">🎁</span> Hoy cumple años <strong>Bruma Lunar</strong>.</p></aside></div>`;
 }
 
 function tiktok(post) {
@@ -111,6 +112,9 @@ export function bindSocial(key) {
   const progress=screen.querySelector('[data-progress]');
   const time=screen.querySelector('[data-time]');
   const rates=[.75,1,1.25,1.5,2];
+  const mediaFiles=import.meta.glob('./redes-media/*',{eager:true,query:'?url',import:'default'});
+  const asset=url=>mediaFiles['.'+url];
+  const source=video && asset(post.media);
   let playing=false, elapsed=0, speed=1, volume=1, muted=false, captions=false, mounted=false, touchStart;
   const duration=()=>mounted&&Number.isFinite(video.duration)?video.duration:post.duration;
   const renderPlayer=()=>{
@@ -129,8 +133,11 @@ export function bindSocial(key) {
   const play=value=>{
     if (elapsed>=duration() && value) seek(0);
     playing=value;
-    if (mounted) {
-      if (value) video.play().catch(()=>{playing=false;renderPlayer();});
+    if (source) {
+      if (value) video.play().catch(error=>{
+        if(error.name==='AbortError')return;
+        playing=false;renderPlayer();message('No se pudo reproducir el video.');
+      });
       else video.pause();
     }
     renderPlayer();
@@ -140,31 +147,42 @@ export function bindSocial(key) {
     if(mounted) video.currentTime=elapsed;
     renderPlayer();
   };
-  const mediaFiles=import.meta.glob('./redes-media/*',{eager:true,query:'?url',import:'default'});
-  const asset=url=>mediaFiles['.'+url];
-  if (video && asset(post.media)) {
-    video.addEventListener('loadedmetadata',()=>{mounted=true;video.hidden=false;renderPlayer();});
-    video.addEventListener('timeupdate',()=>{if(mounted&&playing){elapsed=video.currentTime;renderPlayer();}});
-    video.addEventListener('ended',()=>{elapsed=duration();play(false);});
-    video.addEventListener('error',()=>{mounted=false;video.hidden=true;renderPlayer();});
-    video.src=asset(post.media);
+  if (source) {
+    mediaBox.classList.add('has-video');
+    const finish=()=>{if(screen.querySelector('[data-auto]').checked) message('Has llegado al final de las publicaciones.');};
+    video.setAttribute('aria-label',post.title);
+    video.addEventListener('loadedmetadata',()=>{
+      mounted=true;
+      video.hidden=false;
+      find('fullscreen').hidden=!(video.requestFullscreen||video.webkitEnterFullscreen);
+      renderPlayer();
+    });
+    video.addEventListener('timeupdate',()=>{elapsed=video.currentTime;renderPlayer();});
+    video.addEventListener('play',()=>{playing=true;renderPlayer();});
+    video.addEventListener('pause',()=>{playing=false;renderPlayer();});
+    video.addEventListener('ended',()=>{elapsed=duration();playing=false;renderPlayer();finish();});
+    video.addEventListener('error',()=>{mounted=false;playing=false;video.hidden=true;find('fullscreen').hidden=true;renderPlayer();});
     video.preload='metadata';
+    video.src=source;
   }
   if (progress) {
-    let last=performance.now();
-    setInterval(()=>{
-      const now=performance.now();
-      if (playing&&!mounted) {
-        elapsed=Math.min(duration(),elapsed+(now-last)*speed/1000);
-        if(elapsed>=duration()){play(false);if(screen.querySelector('[data-auto]').checked) message('Has llegado al final de las publicaciones.');}
-        else renderPlayer();
-      }
-      last=now;
-    },150);
+    if (!source) {
+      let last=performance.now();
+      setInterval(()=>{
+        const now=performance.now();
+        if (playing) {
+          elapsed=Math.min(duration(),elapsed+(now-last)*speed/1000);
+          if(elapsed>=duration()){play(false);if(screen.querySelector('[data-auto]').checked) message('Has llegado al final de las publicaciones.');}
+          else renderPlayer();
+        }
+        last=now;
+      },150);
+    }
     progress.addEventListener('input',()=>seek(Number(progress.value)*duration()/100));
     renderPlayer();
   }
 
+  const warmedSlides = new Set();
   const showSlide = index => {
     if (!post.slides) return;
     state.slide=Math.max(0,Math.min(post.slides.length-1,index));
@@ -172,11 +190,22 @@ export function bindSocial(key) {
     let img=mediaBox.querySelector('img');
     if (!img) {
       img=document.createElement('img');
+      img.decoding='async';
       img.addEventListener('error',()=>{img.hidden=true;});
       mediaBox.prepend(img);
     }
     img.hidden=!asset(url);
     if (!img.hidden) {img.alt=title;img.src=asset(url);}
+    if (!navigator.connection?.saveData) {
+      const neighbour=post.slides[state.slide+1]??post.slides[state.slide-1];
+      const next=neighbour&&asset(neighbour[1]);
+      if (next&&!warmedSlides.has(next)) {
+        warmedSlides.add(next);
+        const preload=new Image();
+        preload.fetchPriority='low';
+        preload.src=next;
+      }
+    }
     screen.querySelector('[data-slide-caption]').textContent=(state.slide+1) + ' / '+post.slides.length+' · '+title;
     screen.querySelectorAll('[data-social="slide"]').forEach((dot,i)=>dot.setAttribute('aria-current',i===state.slide?'true':'false'));
     find('previous').disabled=state.slide===0;
@@ -269,6 +298,13 @@ export function bindSocial(key) {
       case 'next': showSlide(state.slide+1);return;
       case 'slide': showSlide(Number(index));return;
       case 'play': play(!playing);return;
+      case 'fullscreen':
+        try {
+          if(document.fullscreenElement) await document.exitFullscreen();
+          else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+          else await video.requestFullscreen();
+        } catch {message('No se pudo abrir el video a pantalla completa.');}
+        return;
       case 'restart': seek(0);return;
       case 'advance': seek(0);play(false);message('Has llegado al final de las publicaciones.');return;
       case 'speed': speed=rates[(rates.indexOf(speed)+1)%rates.length];if(video)video.playbackRate=speed;renderPlayer();return;
