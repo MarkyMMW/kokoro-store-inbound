@@ -35,7 +35,11 @@ export function leadForm(label, title, { ranking = false } = {}) {
         <label>Número de teléfono<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="26" placeholder="+51" required></label>
         <label>Correo electrónico<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
         ${ranking?'<label>Apodo para tu PDF (opcional)<input name="alias" maxlength="24" placeholder="Sin datos personales"></label>':''}
-        <div class="resource-consent"><label><input name="consent" type="checkbox" required> Acepto los términos de uso y la política de privacidad.</label><p><a href="/terminos" target="_blank" rel="noopener">Términos de uso</a> · <a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a></p></div>
+        <div class="resource-consent">
+          <label><input name="consent" type="checkbox" required> Acepto los términos de uso y la política de privacidad.</label>
+          <p><a href="/terminos" target="_blank" rel="noopener">Términos de uso</a> · <a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a></p>
+          <label><input name="marketingEmail" type="checkbox" value="yes"> Quiero recibir novedades y ofertas de Kokoro Store por correo (opcional).</label>
+        </div>
         <button class="button campaign-cta" type="submit">${ranking?'Preparar mi PDF':'Continuar'}</button>
         <p class="campaign-status" role="status"></p>
       </form>
@@ -100,7 +104,7 @@ export function bindLead(id, { prepareRanking, alias = '' } = {}) {
     ]) {
       if (!valid) {form.elements[key].setCustomValidity(message);form.reportValidity();return;}
     }
-    pending={id:crypto.randomUUID(),name,phone,email,alias:values.alias?.trim(),consent:true,landing:'/'+id,origen:campaignOrigin()?.key || 'directo',date:new Date().toISOString()};
+    pending={id:crypto.randomUUID(),name,phone,email,alias:values.alias?.trim(),consent:true,marketingEmail:values.marketingEmail==='yes',landing:'/'+id,origen:campaignOrigin()?.key || 'directo',date:new Date().toISOString()};
     if (prepareRanking) {finish(pending,status);return;}
     verify.querySelector('[data-confirm-address]').textContent=email;
     form.hidden=true;
@@ -127,7 +131,7 @@ export function bindExport() {
       const text=String(value??'');
       return '"'+(/^[\s=+@-]/.test(text)?"'":"")+text.replaceAll('"','""')+'"';
     };
-    const lines=[['correo','landing','origen','fecha','estado','verificado_en'],...readLeads().map(row=>[row.email,row.landing,row.origen ?? "directo",row.date,row.status,row.verifiedAt])];
+    const lines=[['correo','landing','origen','fecha','estado','verificado_en','correo_marketing'],...readLeads().map(row=>[row.email,row.landing,row.origen ?? "directo",row.date,row.status,row.verifiedAt,row.marketingEmail===true?'sí':row.marketingEmail===false?'no':''])];
     saveCsv('leads-kokoro.csv','\ufeff'+lines.map(line=>line.map(cell).join(',')).join('\r\n'));
   });
 }

@@ -46,7 +46,7 @@ if (!path.length) content = home();
 if (path.length===1 && route) content = campaignIds.includes(route.id) ? campaign(route.id) : landing(route);
 if (path[0]==='blog' && path.length===1) content = blog();
 if (path[0]==='blog' && requestedArticle) content = article(requestedArticle);
-if (path[0]==='privacidad') content = staticPage('Privacidad','Al solicitar un recurso, este navegador guarda el nombre, el teléfono, el correo, la aceptación y el origen de la visita. El sitio no envía esos datos a un servidor ni confirma el correo por mensaje. El PDF del ranking solo muestra el apodo y los rangos. Puedes borrar los registros desde la configuración de datos de tu navegador.');
+if (path[0]==='privacidad') content = staticPage('Privacidad','Al solicitar un recurso, este navegador guarda los datos del formulario, la aceptación de los términos, tu elección sobre recibir novedades y ofertas por correo y el origen de la visita. Elegir recibir correos es opcional. El sitio no envía esos datos a un servidor ni envía correos automáticamente. El PDF del ranking solo muestra el apodo y los rangos. Puedes borrar los registros desde la configuración de datos de tu navegador.');
 if (path[0]==='terminos') content = staticPage('Términos de uso','La tier list, la guía y el checklist están disponibles gratis para uso personal. Si eres menor de edad, pide a tu madre, padre o tutor que complete el formulario con sus propios datos. Las consultas que decidas enviar por WhatsApp se gestionan en esa plataforma. Consulta cómo se guardan los datos en este sitio.', '<p><a href="/privacidad">Leer la política de privacidad →</a></p>');
 if(path[0]==='gracias-demo'||path[0]==='recurso') content=thanksPage();
 const rankingDone = path.length===1 && path[0]==='gracias-ranking';
