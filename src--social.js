@@ -40,7 +40,7 @@ const person = (name, index, switchable=false) => `<div class="social-person">${
 const rightInsta = () => `<aside class="social-right">${person('estante.crepusculo',0,true)}<h2>Sugerencias para ti</h2>${['manga.bruma','vitrina.papel','lomo.neon','coleccion.iris'].map((name,i)=>person(name,i+1)).join('')}<div class="social-foot"><button data-social="nav" data-label="Información">Información</button> · <button data-social="nav" data-label="Ayuda">Ayuda</button> · <a href="/privacidad">Privacidad</a></div></aside>`;
 const identity = post => `<div class="social-identity">${avatar('K')}<div><strong>${post.account}</strong><span class="social-verified" aria-label="Cuenta verificada">${icon('check')}</span><small>${post.layout==='facebook'?'<span>1 h ·</span>'+icon('globe'):' · 1 h'}</small></div><div class="social-head-controls">${button('menu','more','Opciones de la publicación')}${post.layout==='facebook'?button('dismiss','close','Ocultar publicación'):''}</div></div>`;
 const follow = () => '<button type="button" class="social-follow" data-social="follow" aria-pressed="false">Seguir</button>';
-const media = (post, ratio) => `<div class="social-media ${ratio}" data-media>${icon(post.slides?'image':'video')}${post.slides?'':'<video playsinline preload="none" hidden></video>'}${post.slides?'<button data-social="previous" class="social-slide-nav previous" aria-label="Lámina anterior">'+icon('left')+'</button><button data-social="next" class="social-slide-nav next" aria-label="Siguiente lámina">'+icon('right')+'</button>':''}</div>`;
+const media = (post, ratio) => `<div class="social-media ${ratio}" data-media>${icon(post.slides?'image':'video')}${post.slides?'':'<video playsinline preload="none" hidden></video>'}${post.slides?'<button data-social="previous" class="social-slide-nav previous" aria-label="Lámina anterior">'+icon('left')+'</button><button data-social="next" class="social-slide-nav next" aria-label="Siguiente lámina">'+icon('right')+'</button>':''}${post.slides&&post.whatsapp?`<a class="social-slide-contact" data-slide-contact href="${post.whatsapp}" hidden>ESCRÍBENOS POR WHATSAPP ${icon('send')}</a>`:''}</div>`;
 const player = () => `<div class="social-player"><input type="range" min="0" max="100" step=".1" value="0" data-progress aria-label="Progreso del video"><div class="social-player-row">${button('play','play','Reproducir')}<span data-time></span><span class="social-spacer"></span><label class="social-auto"><input type="checkbox" data-auto> Pasar automáticamente</label><button type="button" data-social="speed" aria-label="Velocidad de reproducción">1.0x</button>${button('captions','captions','Subtítulos','aria-pressed="false"')}${button('mute','sound','Silenciar','aria-pressed="false"')}${button('fullscreen','fullscreen','Pantalla completa','hidden')}${button('menu','more','Más opciones')}</div></div>`;
 const action = (key, symbol, name, count='') => `<button type="button" class="social-action" data-social="${key}" aria-label="${name}" ${['like','save','react'].includes(key)?'aria-pressed="false"':''}>${icon(symbol)}${count===false?'':`<span data-count="${key}">${count}</span>`}</button>`;
 const actions = (post, style='') => {
@@ -183,6 +183,12 @@ export function bindSocial(key) {
   }
 
   const warmedSlides = new Set();
+  const slideContact = mediaBox.querySelector('[data-slide-contact]');
+  function updateSlideContact(img) {
+    if (!slideContact) return;
+    const last = asset(post.slides.at(-1)[1]);
+    slideContact.hidden = !(state.slide===post.slides.length-1 && img.complete && img.naturalWidth && img.currentSrc.endsWith(last));
+  }
   const showSlide = index => {
     if (!post.slides) return;
     state.slide=Math.max(0,Math.min(post.slides.length-1,index));
@@ -191,11 +197,13 @@ export function bindSocial(key) {
     if (!img) {
       img=document.createElement('img');
       img.decoding='async';
-      img.addEventListener('error',()=>{img.hidden=true;});
+      img.addEventListener('load',()=>updateSlideContact(img));
+      img.addEventListener('error',()=>{img.hidden=true;updateSlideContact(img);});
       mediaBox.prepend(img);
     }
     img.hidden=!asset(url);
     if (!img.hidden) {img.alt=title;img.src=asset(url);}
+    updateSlideContact(img);
     if (!navigator.connection?.saveData) {
       const neighbour=post.slides[state.slide+1]??post.slides[state.slide-1];
       const next=neighbour&&asset(neighbour[1]);

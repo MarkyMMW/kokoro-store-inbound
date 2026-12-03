@@ -29,10 +29,10 @@ export const socialPosts = {
   },
   alex: {
     name: 'Alex', network: 'Instagram', layout: 'feed', account,
-    title: '¿Vives en Cajamarca y te gusta el anime?',
-    cta: '¡Tu colección no tiene que esperar! Escríbenos por WhatsApp y cuéntanos qué manga o figura buscas. Te ayudamos a consultar opciones, precios y envíos a Cajamarca.',
+    title: '¿Compras desde provincia y te gusta el anime?',
+    cta: '¡Tu colección no tiene que esperar! Escríbenos por WhatsApp y cuéntanos qué manga o figura buscas y a dónde quieres que llegue. Te ayudamos a consultar precio, stock y envíos a provincias del Perú.',
     whatsapp: provinceWhatsApp,
-    tags: '#Cajamarca #MangaPerú #KokoroStore', counts: [234, 13, 46, 22],
+    tags: '#EnvíosAProvincias #MangaPerú #KokoroStore', counts: [234, 13, 46, 22],
     slides: [
       ['Tres consejos antes de comprar', '/redes-media/cajamarca-1.webp'],
       ['Revisa nombre, edición, precio y stock', '/redes-media/cajamarca-2.webp'],
@@ -41,8 +41,8 @@ export const socialPosts = {
       ['Contáctanos por WhatsApp', '/redes-media/cajamarca-5.webp'],
     ],
     comments: [['tinta.serrana', 'Gracias por incluir el envío en la lista.'], ['anaquel.norte', 'Ya tengo anotada la edición que quiero.']],
-    message: '¡Hola, Kokoro! Soy Alex, de Cajamarca. Busco el tomo 1 de La nobleza de las flores. ¿Me confirman el precio, si hay stock y cuánto costaría el envío?',
-    reply: '¡Hola, Alex! Gracias por escribirnos. Podemos revisar qué edición tenemos y su precio. ¿A qué distrito de Cajamarca iría el pedido para calcular el envío?',
+    message: '¡Hola, Kokoro! Soy Alex. Busco el tomo 1 de La nobleza de las flores. ¿Me confirman el precio, si hay stock y cuánto costaría el envío a provincia?',
+    reply: '¡Hola, Alex! Gracias por escribirnos. ¿A qué ciudad y distrito iría el pedido? Así podemos revisar la disponibilidad, el costo y el plazo de envío.',
   },
 };
 
